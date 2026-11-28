@@ -52,16 +52,16 @@
 		"@effected/semver": "catalog:effected",
 		"@effected/workspaces": "catalog:effected",
 		"@effected/yaml": "catalog:effected",
-		"@savvy-web/silk-effects": "^14.0.2",
+		"@savvy-web/silk-effects": "^14.0.3",
 		"effect": "catalog:effected"
 	},
 	"devDependencies": {
 		"@effect/vitest": "catalog:effected",
 		"@effected/memfs": "catalog:effected",
 		"@effected/plugin": "catalog:effected",
-		"@okfit/plugin": "^0.6.0",
-		"@savvy-web/silk": "^5.1.11",
-		"@vitest-agent/plugin": "^6.2.1",
+		"@okfit/plugin": "^0.6.1",
+		"@savvy-web/silk": "^5.1.12",
+		"@vitest-agent/plugin": "^6.2.3",
 		"tsx": "catalog:effected:build"
 	},
 	"engines": {
@@ -70,7 +70,7 @@
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "12.23.0",
+			"version": "12.24.0",
 			"onFail": "download"
 		},
 		"runtime": [
