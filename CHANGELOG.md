@@ -1,5 +1,13 @@
 # @savvy-web/silk-release-action
 
+## 5.12.8
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @savvy-web/silk-effects | dependency | updated | ^14.0.3 | ^14.1.0 |
+
 ## 5.12.7
 
 ### Dependencies
