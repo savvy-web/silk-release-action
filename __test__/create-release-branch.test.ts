@@ -49,7 +49,7 @@ import { ActionEnvironment, ActionOutputs, DryRun } from "@effected/github-actio
 import { MemoryFileSystem } from "@effected/memfs";
 import { PublishabilityDetector, WorkspaceDiscovery } from "@effected/workspaces";
 import { Changesets } from "@savvy-web/silk-effects";
-import { Effect, Layer, Logger, Option } from "effect";
+import { Effect, Layer, Logger, Option, Path } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ChangesetConfig } from "../src/release/changeset-config.js";
 import type { CreateReleaseBranchResult } from "../src/utils/create-release-branch.js";
@@ -227,6 +227,10 @@ const runStage = async (
 	plannerLayer: Layer.Layer<Changesets.ReleasePlanner> = releasePlannerStub,
 ): Promise<{ result: CreateReleaseBranchResult; spawns: ReadonlyArray<SpawnRecord> }> => {
 	const spawner = ScriptedSpawner.make(gitScript(git));
+	// One volume value, provided both under `Git.layer` (which needs `FileSystem`
+	// and `Path` since @effected/git 0.36) and in the merge, so the two
+	// provisions memoize onto the same in-memory filesystem.
+	const volume = MemoryFileSystem.layerWith({ "/package.json": "file contents" });
 	const layer = Layer.mergeAll(
 		ActionEnvironment.layerTest({
 			GITHUB_SHA: "abc123",
@@ -272,7 +276,7 @@ const runStage = async (
 		// commands the kit cannot express, and driving both through one spawner
 		// is what keeps `spawner.spawns` a complete record of the argv this stage
 		// runs (which two tests below assert on directly).
-		Git.layer.pipe(Layer.provide(spawner.layer)),
+		Git.layer.pipe(Layer.provide(Layer.mergeAll(spawner.layer, volume, Path.layer))),
 		CheckRun.layerTest({
 			create: (name) =>
 				Effect.succeed(
@@ -343,7 +347,7 @@ const runStage = async (
 		// as the single-package version probe. Its predecessor answered EVERY read
 		// with "file contents" and every `exists` with false, so a stage that read
 		// a path nothing put there still got a plausible answer; here it fails.
-		MemoryFileSystem.layerWith({ "/package.json": "file contents" }),
+		volume,
 		workspaceDiscoveryStub,
 		publishabilityDetectorStub,
 		changesetConfigStub,

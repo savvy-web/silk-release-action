@@ -3,7 +3,8 @@ import { Git } from "@effected/git";
 import { ActionOutputs, ActionState, ActionStateError } from "@effected/github-actions";
 import { MemoryFileSystem } from "@effected/memfs";
 import { Changesets } from "@savvy-web/silk-effects";
-import { Effect, Exit, Layer, Logger } from "effect";
+import type { FileSystem } from "effect";
+import { Effect, Exit, Layer, Logger, Path } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import { describe, expect, it } from "vitest";
 import { CHANGELOG_MODULES, runNativeVersion } from "../src/utils/native-version.js";
@@ -57,9 +58,15 @@ const noSpawns = (): ScriptedSpawner => ScriptedSpawner.make((command) => Script
  * asserting on the ACTUAL argv the kit emits — a `Git.layerTest` double would
  * assert only that a method was called, and would not catch the kit changing
  * what it spawns.
+ *
+ * Since @effected/git 0.36 `Git.layer` also needs `FileSystem` and `Path`; it
+ * takes the same volume value the suite merges beside it (`fsWithConfig`
+ * unless a test passes its own), so both provisions memoize onto one volume.
  */
-const gitOver = (spawner: Layer.Layer<ChildProcessSpawner.ChildProcessSpawner>): Layer.Layer<Git> =>
-	Git.layer.pipe(Layer.provide(spawner));
+const gitOver = (
+	spawner: Layer.Layer<ChildProcessSpawner.ChildProcessSpawner>,
+	volume: Layer.Layer<FileSystem.FileSystem> = fsWithConfig,
+): Layer.Layer<Git> => Git.layer.pipe(Layer.provide(Layer.mergeAll(spawner, volume, Path.layer)));
 
 /**
  * Records every `setSecret` the run performs.
@@ -313,7 +320,7 @@ describe("runNativeVersion", () => {
 			Changesets.makeReleasePlannerTest({ apply: applied }),
 			inspectorUnused,
 			fsNoConfig,
-			gitOver(noSpawns().layer),
+			gitOver(noSpawns().layer, fsNoConfig),
 		);
 		const exit = await run(runNativeVersion("/repo").pipe(Effect.provide(layer)));
 		expect(Exit.isSuccess(exit)).toBe(true);

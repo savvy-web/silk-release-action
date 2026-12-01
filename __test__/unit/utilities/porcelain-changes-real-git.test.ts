@@ -22,6 +22,7 @@ import { join } from "node:path";
 import { NodeServices } from "@effect/platform-node";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { Git } from "@effected/git";
+import { GitFixture } from "@effected/git/testing";
 import { Effect, Layer } from "effect";
 
 const dirs: Array<string> = [];
@@ -30,8 +31,19 @@ afterEach(() => {
 	for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
+/**
+ * The setup spawns run under the same isolated environment the `Git` members
+ * do: no global or system config, a fixed identity and date, no signing, and
+ * git's repository variables (a hook's `GIT_DIR`) removed.
+ */
+const fixtureEnv = (): NodeJS.ProcessEnv => {
+	const env: NodeJS.ProcessEnv = { ...process.env, ...GitFixture.env };
+	for (const name of GitFixture.runOptions.unset) delete env[name];
+	return env;
+};
+
 const git = (cwd: string, ...args: Array<string>) =>
-	execFileSync("git", args, { cwd, stdio: "ignore", env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null" } });
+	execFileSync("git", args, { cwd, stdio: "ignore", env: fixtureEnv() });
 
 /** A repo whose only pending change is pre mode moving one changeset. */
 const preModeRepo = (): string => {
@@ -42,7 +54,7 @@ const preModeRepo = (): string => {
 	writeFileSync(join(dir, ".changeset", "beta-wave.md"), "---\n---\n");
 	writeFileSync(join(dir, ".gitignore"), "*.log\n");
 	git(dir, "add", ".");
-	git(dir, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-qm", "init");
+	git(dir, "commit", "-qm", "init");
 	mkdirSync(join(dir, ".changeset", "pre"));
 	renameSync(join(dir, ".changeset", "beta-wave.md"), join(dir, ".changeset", "pre", "beta-wave.md"));
 	// An ignored file inside the untracked directory must not be committed.
@@ -50,7 +62,7 @@ const preModeRepo = (): string => {
 	return dir;
 };
 
-const GitLive = Git.layer.pipe(Layer.provide(NodeServices.layer));
+const GitLive = Layer.mergeAll(Git.layer, GitFixture.layer).pipe(Layer.provideMerge(NodeServices.layer));
 
 describe("Git.status with untrackedFiles: all, against real git", () => {
 	it.effect("lists pre mode's untracked `.changeset/pre/` file by file, leaving ignored files out", () =>
