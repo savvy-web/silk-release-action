@@ -69,14 +69,15 @@ export default defineSchemastore({
 			hosted: OutputSchemaIdentity,
 			// A single label until one is published: a second label is appended
 			// only once the first has shipped and its file is frozen on disk.
-			// `published: false` (the default) lets a contract change at this label
-			// regenerate the file in place instead of demanding a bump.
-			published: false,
+			// `drift: "open"` lets a contract change at this label regenerate the
+			// file in place instead of demanding a bump; delete it (falling back to
+			// the default `"semantic"` rules) once the label is published.
+			drift: "open",
 		},
 		[InputSchemaIdentity.name]: {
 			schema: SilkReleaseConfig,
 			hosted: InputSchemaIdentity,
-			published: false,
+			drift: "open",
 			// The one document with a file convention: the loader reads either
 			// spelling from `.github/` (`src/utils/load-release-config.ts`). The
 			// output payloads and the SBOM template have no file to match.
@@ -88,7 +89,7 @@ export default defineSchemastore({
 		[SbomTemplateSchemaIdentity.name]: {
 			schema: SbomTemplate,
 			hosted: SbomTemplateSchemaIdentity,
-			published: false,
+			drift: "open",
 		},
 	},
 });

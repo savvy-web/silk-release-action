@@ -294,6 +294,10 @@ const runStage = async (
 	volume: Readonly<Record<string, string>> = {},
 ): Promise<{ result: UpdateReleaseBranchResult; spawns: ReadonlyArray<SpawnRecord> }> => {
 	const spawner = ScriptedSpawner.make(gitScript(git));
+	// One volume value, provided both under `Git.layer` (which needs `FileSystem`
+	// and `Path` since @effected/git 0.36) and in the merge, so the two
+	// provisions memoize onto the same in-memory filesystem.
+	const memfs = MemoryFileSystem.layerWith({ "/package.json": "file contents", ...volume });
 	const layer = Layer.mergeAll(
 		ActionEnvironment.layerTest({
 			GITHUB_SHA: "abc123",
@@ -342,7 +346,7 @@ const runStage = async (
 		// which is what the force-push regression test asserts on. A `makeTest`
 		// double would assert that a method was called and would NOT catch the
 		// kit changing what it spawns.
-		Git.layer.pipe(Layer.provide(spawner.layer)),
+		Git.layer.pipe(Layer.provide(Layer.mergeAll(spawner.layer, memfs, Path.layer))),
 		CheckRun.layerTest({
 			create: (name) =>
 				Effect.succeed(
@@ -464,7 +468,7 @@ const runStage = async (
 		// replaced by the commit walk — so nothing is seeded there. Reseeding
 		// `/package.json` as `/nope.json` fails this file; that is the check that
 		// the path is pinned rather than merely plausible.
-		MemoryFileSystem.layerWith({ "/package.json": "file contents", ...volume }),
+		memfs,
 		Path.layer,
 		workspaceDiscoveryStub,
 		publishabilityDetectorStub,
