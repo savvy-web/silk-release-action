@@ -1,5 +1,10 @@
 # Log
 
+## 2026-12-03
+
+* Updated Never write process.env.GITHUB_TOKEN persistently
+* Updated Version natively via the bundled silk-effects ReleasePlanner
+
 ## 2026-11-25
 
 * Updated A FULL TURBO green typecheck can mean no typecheck ran

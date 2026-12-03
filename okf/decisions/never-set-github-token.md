@@ -18,10 +18,10 @@ sources:
     resource: ../../src/release/publish.ts
 generated:
   by: okfit/claude-code
-  at: 2026-09-13T19:54:03Z
+  at: 2026-12-03T23:58:17Z
 x-okfit-integrity:
   generated:
-    body: ca7c162c3ef2beda
+    body: 4de712bbcb96d2cf
   verified:
     by: human:spencer
     at: 2026-10-23T18:01:04Z
@@ -71,9 +71,10 @@ credentials travel as **values**:
   `OidcTokenIssuer` for Sigstore/Fulcio signing and for npm/JSR trusted
   publishing — never stored in state, fetched fresh per attestation run.
 
-The **one scoped exception** is Phase-1 native versioning. The upstream
-changelog GitHub-info fetch (`@changesets/get-github-info`) reads
-`process.env.GITHUB_TOKEN` directly, so `runNativeVersion` sets it from the
+The **one scoped exception** is Phase-1 native versioning. The bundled
+changelog worker (`src/changelog/silk.ts`) builds the GitHub client it
+credits commits through from `process.env.GITHUB_TOKEN`, read when the
+engine first looks a commit up, so `runNativeVersion` sets it from the
 App token for the duration of `ReleasePlanner.apply` — taking precedence
 over any ambient `GITHUB_TOKEN` the job already exports, so the changelog
 fetch always uses the action's own identity — and restores the prior value
