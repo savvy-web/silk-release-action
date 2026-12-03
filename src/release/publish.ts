@@ -29,7 +29,7 @@ import type { PublishabilityDetector } from "@effected/workspaces";
 import { WorkspaceDiscovery, WorkspacePackage } from "@effected/workspaces";
 import type { PublishTargetBindingError, ReleaseChannelError } from "@savvy-web/silk-effects";
 import type { FileSystem } from "effect";
-import { Config, Effect, Option, Redacted } from "effect";
+import { Config, Effect, Option, Redacted, String as Str } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import { ChildProcess } from "effect/process";
 import { GithubPackagesTokenState, STATE_KEYS } from "../state.js";
@@ -1494,7 +1494,7 @@ const emitBuildTranscript = (stdout: string, stderr: string): Effect.Effect<void
  * @internal
  */
 const buildErrorSummary = (stdout: string, stderr: string): string => {
-	if (stderr.trim() !== "") return stderr;
+	if (Str.hasNonWhitespace(stderr)) return stderr;
 	const tail = stdout.trim();
 	if (tail === "") return "ci:build exited non-zero with no captured output";
 	const lines = tail.split("\n");

@@ -34,7 +34,7 @@ import { WorkspaceDiscovery } from "@effected/workspaces";
 import type { Changesets } from "@savvy-web/silk-effects";
 import { PrBody } from "@savvy-web/silk-effects";
 import type { Config, Path } from "effect";
-import { Effect, FileSystem, Option } from "effect";
+import { Effect, FileSystem, Option, String as Str } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import type { ChangesetConfig } from "../release/changeset-config.js";
 import type { BranchRefs } from "../schema/inputs.js";
@@ -315,7 +315,7 @@ export const updateReleaseBranch = (
 			// `^\s*\S+\s+`. `StatusEntry.format` defaults to rendering a rename's
 			// NEW path only, which is the convention all three want.
 			changedFiles = StatusEntry.format(yield* git.status(process.cwd()));
-			hasChanges = changedFiles.trim().length > 0;
+			hasChanges = Str.hasNonWhitespace(changedFiles);
 		} else {
 			hasChanges = true;
 			yield* Effect.logInfo("[DRY RUN] Assuming changes exist for version bump");
