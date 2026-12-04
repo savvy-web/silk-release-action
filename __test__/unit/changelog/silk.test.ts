@@ -5,12 +5,11 @@
  * that loads it must hand it a `ChangelogInfo` source, or every commit lookup
  * fails and each line silently loses its pull request link and author credit.
  * This worker is that host for Phase 1. These tests drive the real
- * `GitHubClient` and `ChangelogInfo` path through an injected `fetch`, so a
- * worker that builds no client cannot pass them.
+ * `GitHubClient` and `ChangelogInfo` path through a stubbed global `fetch`, so
+ * a worker that builds no client cannot pass them.
  */
 
-import { Changesets } from "@savvy-web/silk-effects";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import silk, { makeSilkChangelogFunctions } from "../../../src/changelog/silk.js";
 
 const SHA = "f39017bb14fd8bdb8aa51aea34c57f96ba9bc36a";
@@ -53,21 +52,27 @@ const commitAnswer = () =>
 const authorizationOf = (init: RequestInit | undefined): string | null =>
 	new Headers(init?.headers).get("authorization");
 
+/** Stub the global `fetch` the GitHub client sends through, answering every request with {@link commitAnswer}. */
+const stubFetch = () => {
+	const fetch = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => commitAnswer());
+	vi.stubGlobal("fetch", fetch);
+	return fetch;
+};
+
 describe("src/changelog/silk", () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
 	it("default export exposes the changesets ChangelogFunctions surface", () => {
 		expect(typeof silk.getReleaseLine).toBe("function");
 		expect(typeof silk.getDependencyReleaseLine).toBe("function");
 	});
 
-	it("is not the engine's zero-config export, which has no GitHub client", () => {
-		expect(silk).not.toBe(Changesets.changelogFunctions);
-	});
-
 	it("credits the pull request and author when GITHUB_TOKEN is set", async () => {
-		const fetch = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => commitAnswer());
+		const fetch = stubFetch();
 		const functions = makeSilkChangelogFunctions({
 			env: () => ({ GITHUB_TOKEN: "ghs_installation" }),
-			fetch,
 			logMode: "silent",
 		});
 
@@ -84,8 +89,8 @@ describe("src/changelog/silk", () => {
 	// module loaded outside that window keeps a token-less client for good.
 	it("reads the token at the first lookup, not when the functions are made", async () => {
 		const env: Record<string, string | undefined> = {};
-		const fetch = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => commitAnswer());
-		const functions = makeSilkChangelogFunctions({ env: () => env, fetch, logMode: "silent" });
+		const fetch = stubFetch();
+		const functions = makeSilkChangelogFunctions({ env: () => env, logMode: "silent" });
 
 		env.GITHUB_TOKEN = "ghs_late";
 		const line = await functions.getReleaseLine(changeset, "patch", options);
@@ -95,10 +100,9 @@ describe("src/changelog/silk", () => {
 	});
 
 	it("sends GitHub Enterprise lookups to GITHUB_API_URL", async () => {
-		const fetch = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => commitAnswer());
+		const fetch = stubFetch();
 		const functions = makeSilkChangelogFunctions({
 			env: () => ({ GITHUB_TOKEN: "ghs_installation", GITHUB_API_URL: "https://github.acme.com/api/v3" }),
-			fetch,
 			logMode: "silent",
 		});
 
@@ -108,8 +112,8 @@ describe("src/changelog/silk", () => {
 	});
 
 	it("renders the line without attribution, and sends nothing, when there is no token", async () => {
-		const fetch = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => commitAnswer());
-		const functions = makeSilkChangelogFunctions({ env: () => ({}), fetch, logMode: "silent" });
+		const fetch = stubFetch();
+		const functions = makeSilkChangelogFunctions({ env: () => ({}), logMode: "silent" });
 
 		const line = await functions.getReleaseLine(changeset, "patch", options);
 

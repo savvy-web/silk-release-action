@@ -22,5 +22,5 @@
 | @effected/semver | dependency | updated | ^0.24.0 | ^0.25.0 |
 | @effected/workspaces | dependency | updated | ^0.49.0 | ^0.50.0 |
 | @effected/yaml | dependency | updated | ^0.30.0 | ^0.32.0 |
-| @savvy-web/silk-effects | dependency | updated | ^14.0.1 | ^14.2.0 |
+| @savvy-web/silk-effects | dependency | updated | ^14.0.1 | ^15.0.0 |
 | effect | dependency | updated | 4.1.5 | 4.2.0 |

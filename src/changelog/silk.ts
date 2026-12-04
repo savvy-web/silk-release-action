@@ -6,12 +6,12 @@
  * `@savvy-web/changesets/changelog` (see `src/utils/native-version.ts`).
  *
  * @remarks
- * This module is the changelog engine's **host**. Since silk-effects 12 the
- * engine reads no environment: whoever installs the functions must hand it a
- * `ChangelogInfo` source, and without one every commit lookup fails and each
- * line silently loses its pull request link and author credit (savvy-web/systems#947).
- * The engine's zero-config `Changesets.changelogFunctions` is exactly that
- * no-source build, so this module does not re-export it.
+ * This module is the changelog engine's **host**. The engine reads no
+ * environment: whoever installs the functions must hand it a `ChangelogInfo`
+ * source, or every line renders without its pull request link and author
+ * credit. 5.12.0 through 5.12.8 shipped exactly that, by re-exporting the
+ * zero-config build silk-effects 15 has since removed (savvy-web/systems#947).
+ * The client comes from silk-effects' `Changesets.changelogInfoFromEnv`.
  *
  * The token is the App installation token `runNativeVersion` sets as
  * `GITHUB_TOKEN` around `ReleasePlanner.apply`. It is read when the engine
@@ -21,41 +21,22 @@
 
 import type { ChangelogFunctions } from "@effected/changesets";
 import type { ChangelogInfo } from "@effected/github";
-import { ChangelogInfo as ChangelogInfoService, GitHubClient, GitHubGraphQLError } from "@effected/github";
+import { ChangelogInfo as ChangelogInfoService, GitHubGraphQLError } from "@effected/github";
 import { Changesets } from "@savvy-web/silk-effects";
-import { Effect, Layer, Redacted } from "effect";
-
-/** The environment variables this host reads. */
-type HostEnv = Readonly<Record<string, string | undefined>>;
+import { Effect, Layer } from "effect";
 
 /**
- * Options for {@link makeSilkChangelogFunctions}. Every member exists so a test
- * can drive the real client path; production takes the defaults.
+ * Options for {@link makeSilkChangelogFunctions}. Both members exist so a
+ * test can drive the worker; production takes the defaults.
  *
  * @public
  */
 export interface SilkChangelogOptions {
 	/** Where `GITHUB_TOKEN` and the API root are read from. Defaults to `process.env`. */
-	readonly env?: (() => HostEnv) | undefined;
-	/** A replacement for the global `fetch`, handed to `GitHubClient.layerFromToken`. */
-	readonly fetch?: typeof globalThis.fetch | undefined;
+	readonly env?: (() => Readonly<Record<string, string | undefined>>) | undefined;
 	/** How lookup warnings are emitted. Defaults to `"github"` under Actions, `"stderr"` otherwise. */
 	readonly logMode?: Changesets.ChangesetLogModeValue | undefined;
 }
-
-/**
- * The GitHub API root for a GitHub Enterprise Server, or `undefined` for
- * github.com. `GITHUB_API_URL` is what Actions sets; `GITHUB_GRAPHQL_URL` is
- * the variable `@changesets/get-github-info` documented, mapped to its REST
- * root. The same reading `@savvy-web/changelog` applies.
- */
-const apiBaseUrl = (env: HostEnv): string | undefined => {
-	const api = env.GITHUB_API_URL;
-	if (api) return api;
-	const graphql = env.GITHUB_GRAPHQL_URL;
-	if (graphql && graphql !== "https://api.github.com/graphql") return graphql.replace(/\/graphql\/?$/, "/v3");
-	return undefined;
-};
 
 /** Every lookup fails typed, sending nothing: the engine then renders the line without attribution. */
 const noToken = (operation: string): GitHubGraphQLError =>
@@ -72,29 +53,22 @@ const tokenless: Layer.Layer<ChangelogInfo> = ChangelogInfoService.layerTest({
 });
 
 /**
- * A `ChangelogInfo` layer over a `GitHubClient` built from the environment's
- * `GITHUB_TOKEN`, read when the layer builds.
+ * The `ChangelogInfo` the engine builds its commit lookups from:
+ * `Changesets.changelogInfoFromEnv` over the environment as it is when the
+ * layer builds, or a no-request stand-in when it carries no token.
  *
  * @param options - {@link SilkChangelogOptions}
- * @returns The layer the changelog engine builds its commit lookups from.
+ * @returns The layer handed to `Changesets.makeChangelogFunctions`.
  *
  * @public
  */
-export const changelogInfoFromEnv = (options: SilkChangelogOptions = {}): Layer.Layer<ChangelogInfo> =>
+export const changelogInfoAtFirstLookup = (options: SilkChangelogOptions = {}): Layer.Layer<ChangelogInfo> =>
 	Layer.unwrap(
-		Effect.sync(() => {
-			const env = options.env?.() ?? process.env;
-			const token = env.GITHUB_TOKEN;
-			if (!token) return tokenless;
-			const baseUrl = apiBaseUrl(env);
-			const client = GitHubClient.layerFromToken({
-				token: Redacted.make(token),
-				userAgent: "silk-release-action",
-				...(baseUrl === undefined ? {} : { baseUrl }),
-				...(options.fetch === undefined ? {} : { fetch: options.fetch }),
-			});
-			return ChangelogInfoService.layer.pipe(Layer.provide(client));
-		}),
+		Effect.sync(
+			() =>
+				Changesets.changelogInfoFromEnv(options.env?.() ?? process.env, { userAgent: "silk-release-action" }) ??
+				tokenless,
+		),
 	);
 
 /**
@@ -109,7 +83,7 @@ export const changelogInfoFromEnv = (options: SilkChangelogOptions = {}): Layer.
 export const makeSilkChangelogFunctions = (options: SilkChangelogOptions = {}): ChangelogFunctions =>
 	Changesets.makeChangelogFunctions({
 		logMode: options.logMode ?? (process.env.GITHUB_ACTIONS === "true" ? "github" : "stderr"),
-		changelogInfo: changelogInfoFromEnv(options),
+		changelogInfo: changelogInfoAtFirstLookup(options),
 	});
 
 export default makeSilkChangelogFunctions();

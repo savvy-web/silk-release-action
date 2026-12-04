@@ -18,10 +18,10 @@ sources:
     resource: ../../effected.toml
 generated:
   by: okfit/claude-code
-  at: 2026-12-03T23:58:17Z
+  at: 2026-12-04T00:35:04Z
 x-okfit-integrity:
   generated:
-    body: 6303d421d042f8ea
+    body: 5a5fab254a05227e
   verified:
     by: human:spencer
     at: 2026-11-25T23:14:26Z
@@ -81,10 +81,10 @@ is needed to keep that runtime load working. See
 silk-effects 12: its host must hand it a `ChangelogInfo` source, or every
 line silently loses its pull request link and author credit (5.12.0 through
 5.12.8 shipped exactly that, savvy-web/systems#947). The silk worker
-(`src/changelog/silk.ts`) is that host. It builds its `GitHubClient` from
-`process.env.GITHUB_TOKEN` when the engine first looks a commit up, never
-at module load, and renders unattributed lines without a request when no
-token is set. So `runNativeVersion` calls `GitHubToken.read()` itself and
+(`src/changelog/silk.ts`) is that host. It calls silk-effects'
+`Changesets.changelogInfoFromEnv` over `process.env` when the engine first
+builds its client, never at module load, and renders unattributed lines
+without a request when no token is set. So `runNativeVersion` calls `GitHubToken.read()` itself and
 sets that variable strictly around the `apply` call — the App token wins
 over any ambient `GITHUB_TOKEN` the job exports — restoring the prior
 value afterward. This mutates shared process environment and is
