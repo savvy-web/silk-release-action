@@ -52,15 +52,15 @@
 		"@effected/semver": "catalog:effected",
 		"@effected/workspaces": "catalog:effected",
 		"@effected/yaml": "catalog:effected",
-		"@savvy-web/silk-effects": "^14.2.0",
+		"@savvy-web/silk-effects": "catalog:silk",
 		"effect": "catalog:effected"
 	},
 	"devDependencies": {
 		"@effect/vitest": "catalog:effected",
 		"@effected/memfs": "catalog:effected",
 		"@effected/plugin": "catalog:effected",
-		"@okfit/plugin": "^0.6.5",
-		"@savvy-web/silk": "^5.1.14",
+		"@okfit/plugin": "catalog:okfit",
+		"@savvy-web/silk": "catalog:silk",
 		"@vitest-agent/plugin": "catalog:vitest-agent",
 		"@vitest/coverage-v8": "catalog:vitest",
 		"tsx": "catalog:effected",
