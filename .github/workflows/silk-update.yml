@@ -54,8 +54,7 @@ jobs:
             @effected/pnpm-plugin-effected
             @okfit/pnpm-plugin-okfit
             @vitest-agent/pnpm-plugin-vitest-agent
-          dependencies: |
-            run: |
-              pnpm savvy init
-              pnpm build
-              pnpm lint:fix 2>/dev/null || true
+          run: |
+            pnpm savvy init
+            pnpm build
+            pnpm lint:fix 2>/dev/null || true
