@@ -33,7 +33,7 @@
 		"test:coverage": "vitest run --coverage --pass-with-no-tests",
 		"test:watch": "vitest --watch --pass-with-no-tests",
 		"typecheck": "turbo run types:check --log-prefix=none --log-order=grouped",
-		"types:check": "tsc --noEmit"
+		"types:check": "effect-tsgo tsc --noEmit"
 	},
 	"dependencies": {
 		"@effect/platform-node": "catalog:effected",
@@ -52,15 +52,15 @@
 		"@effected/semver": "catalog:effected",
 		"@effected/workspaces": "catalog:effected",
 		"@effected/yaml": "catalog:effected",
-		"@savvy-web/silk-effects": "^14.1.0",
+		"@savvy-web/silk-effects": "catalog:silk",
 		"effect": "catalog:effected"
 	},
 	"devDependencies": {
 		"@effect/vitest": "catalog:effected",
 		"@effected/memfs": "catalog:effected",
 		"@effected/plugin": "catalog:effected",
-		"@okfit/plugin": "^0.6.3",
-		"@savvy-web/silk": "^5.1.13",
+		"@okfit/plugin": "catalog:okfit",
+		"@savvy-web/silk": "catalog:silk",
 		"@vitest-agent/plugin": "catalog:vitest-agent",
 		"@vitest/coverage-v8": "catalog:vitest",
 		"tsx": "catalog:effected",
@@ -72,7 +72,7 @@
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "12.25.1",
+			"version": "12.26.0",
 			"onFail": "download"
 		},
 		"runtime": [

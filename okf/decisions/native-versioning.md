@@ -18,10 +18,10 @@ sources:
     resource: ../../effected.toml
 generated:
   by: okfit/claude-code
-  at: 2026-11-10T18:07:09Z
+  at: 2026-12-04T00:35:04Z
 x-okfit-integrity:
   generated:
-    body: a163ad0e2a855c70
+    body: 5a5fab254a05227e
   verified:
     by: human:spencer
     at: 2026-11-25T23:14:26Z
@@ -77,9 +77,14 @@ build`) leaves a computed `import()` native on its own, so no build option
 is needed to keep that runtime load working. See
 [Changelog module map](../models/changelog-module-map.md).
 
-**Token scoping.** The changelog's GitHub-info fetch
-(`@changesets/get-github-info`) reads `process.env.GITHUB_TOKEN`
-directly, so `runNativeVersion` calls `GitHubToken.read()` itself and
+**Token scoping.** The changelog engine reads no environment since
+silk-effects 12: its host must hand it a `ChangelogInfo` source, or every
+line silently loses its pull request link and author credit (5.12.0 through
+5.12.8 shipped exactly that, savvy-web/systems#947). The silk worker
+(`src/changelog/silk.ts`) is that host. It calls silk-effects'
+`Changesets.changelogInfoFromEnv` over `process.env` when the engine first
+builds its client, never at module load, and renders unattributed lines
+without a request when no token is set. So `runNativeVersion` calls `GitHubToken.read()` itself and
 sets that variable strictly around the `apply` call — the App token wins
 over any ambient `GITHUB_TOKEN` the job exports — restoring the prior
 value afterward. This mutates shared process environment and is

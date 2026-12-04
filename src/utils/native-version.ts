@@ -5,9 +5,10 @@
  * action-shipped module so no consumer `node_modules` is required.
  *
  * @remarks
- * The changelog generator's GitHub-info fetch (upstream
- * `@changesets/get-github-info`) reads `process.env.GITHUB_TOKEN` directly.
- * The action deliberately never sets that variable, so it is set from the App
+ * The bundled changelog worker (`src/changelog/silk.ts`) builds its GitHub
+ * client from `process.env.GITHUB_TOKEN` for commit attribution, reading it
+ * when the engine first looks a commit up. The action deliberately never sets
+ * that variable, so it is set from the App
  * token — read from `ActionState` through `GitHubToken.read()`, the same kit
  * member `main.ts` uses — only for the duration of the apply call, and
  * restored afterward. `apply` is not idempotent (it deletes consumed
@@ -108,7 +109,7 @@ const withGithubTokenEnv = <A, E, R>(
 			//
 			// `ActionEnvironment.withEnv` is deliberately NOT used here, and cannot
 			// be: it is fiber-local and "`process.env` is never mutated"
-			// (ActionEnvironment.ts). `@changesets/get-github-info` reads
+			// (ActionEnvironment.ts). The changelog worker reads
 			// `process.env.GITHUB_TOKEN` off the real ambient environment, so a
 			// fiber-local override is invisible to it.
 			//

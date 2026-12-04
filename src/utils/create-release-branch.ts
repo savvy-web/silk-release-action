@@ -31,7 +31,7 @@ import { WorkspaceDiscovery } from "@effected/workspaces";
 import type { Changesets } from "@savvy-web/silk-effects";
 import { PrBody } from "@savvy-web/silk-effects";
 import type { Config } from "effect";
-import { Effect, FileSystem } from "effect";
+import { Effect, FileSystem, String as Str } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import type { ChangesetConfig } from "../release/changeset-config.js";
 import type { BranchRefs } from "../schema/inputs.js";
@@ -172,7 +172,7 @@ export const createReleaseBranch = (
 			// rename's NEW path only — the convention all three consumers want.
 			const entries = yield* git.status(process.cwd());
 			changedFiles = StatusEntry.format(entries);
-			hasChanges = changedFiles.trim().length > 0;
+			hasChanges = Str.hasNonWhitespace(changedFiles);
 		} else {
 			hasChanges = true;
 			yield* Effect.logInfo("[DRY RUN] Assuming changes exist for version bump");
