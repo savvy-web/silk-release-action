@@ -26,6 +26,7 @@ import {
 import type { Layer } from "effect";
 import { Config, Effect } from "effect";
 import type { Signature } from "effect/crypto";
+import type { HttpClient } from "effect/http";
 import { GithubPackagesTokenState, STATE_KEYS, StartTimeState } from "./state.js";
 
 /**
@@ -97,13 +98,14 @@ export const pre = Effect.gen(function* () {
  *
  * @remarks
  * `GitHubToken.provision` needs a `GitHubApp`. The App JWT is signed through
- * core's `Signature` service. There is no octokit auth strategy to compose and
- * no `HttpClient` to wire. `Signature`, `ActionEnvironment`, `ActionOutputs` and
+ * core's `Signature` service and the token exchange goes out through `HttpClient`.
+ * There is no octokit auth strategy to compose and no client to wire here:
+ * `Signature`, `HttpClient`, `ActionEnvironment`, `ActionOutputs` and
  * `ActionState` all arrive from `ActionRuntime` via `Action.run`.
  *
  * @public
  */
-export const PreLive: Layer.Layer<GitHubApp, never, Signature.Signature> = GitHubApp.layer;
+export const PreLive: Layer.Layer<GitHubApp, never, HttpClient.HttpClient | Signature.Signature> = GitHubApp.layer;
 
 /* v8 ignore next 3 -- entry-point guard, only runs in GitHub Actions */
 if (process.env.GITHUB_ACTIONS) {
