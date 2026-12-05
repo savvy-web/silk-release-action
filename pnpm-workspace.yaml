@@ -3,7 +3,7 @@ configDependencies:
   "@okfit/pnpm-plugin-okfit": 0.1.2
   "@effected/pnpm-plugin-effected": 0.29.2
   "@savvy-web/pnpm-plugin-silk": 0.57.3
-  "@vitest-agent/pnpm-plugin-vitest-agent": 0.1.7
+  "@vitest-agent/pnpm-plugin-vitest-agent": 1.0.0
 minimumReleaseAgeExclude:
   - "@effected/pnpm-plugin-effected"
   - "@savvy-web/pnpm-plugin-silk"

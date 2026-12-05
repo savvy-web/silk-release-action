@@ -1,6 +1,8 @@
 /**
  * Publishability fixture harness.
  *
+ * @module-tag int
+ *
  * Runs the composed publish-target resolution path
  * (`SilkPublishability.layer` + the private-build filter in
  * `resolvePublishableTargets`) against the hand-authored fixture-workspaces

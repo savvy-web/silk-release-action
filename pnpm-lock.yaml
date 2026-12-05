@@ -15,8 +15,8 @@ importers:
         specifier: 0.57.3
         version: 0.57.3
       '@vitest-agent/pnpm-plugin-vitest-agent':
-        specifier: 0.1.7
-        version: 0.1.7
+        specifier: 1.0.0
+        version: 1.0.0
     packageManagerDependencies:
       pnpm:
         specifier: 12.26.0
@@ -121,8 +121,8 @@ packages:
   '@savvy-web/pnpm-plugin-silk@0.57.3':
     resolution: {integrity: sha512-G61VuaDmeRXeyg5XezbjCIF3nT0+KQssr1GIVRaLz9XfyvnH28PqBoY+yHi9hDGxn+3xQSc4Ol+3NECiYc3VzA==}
 
-  '@vitest-agent/pnpm-plugin-vitest-agent@0.1.7':
-    resolution: {integrity: sha512-GnbCbW8LGSJXoErJajsDHcjZ7qqYhFOd3Y0tJO1/J9aRgu6QeWayjS9y4ttXcm1BxgfDOfsohdtcyKh02Gguqw==}
+  '@vitest-agent/pnpm-plugin-vitest-agent@1.0.0':
+    resolution: {integrity: sha512-pMIwtKYiFQuAF6s7mEDw3bjEcnw1DFYZbdmvRkzStWgczSKk3yp5ypubBCK5VWNUpDzy2tPyV4Gq/0zYxXQEbg==}
 
   pnpm@12.26.0:
     resolution: {integrity: sha512-W05eCOcD3LyL/gkedH0c9ws0Sdlto5E3sFDLSQTz6qTOPPnkX7CaMpCmTwPY6LNw+VuQ75qTf9APs5+DNINFqQ==}
@@ -185,7 +185,7 @@ snapshots:
 
   '@savvy-web/pnpm-plugin-silk@0.57.3': {}
 
-  '@vitest-agent/pnpm-plugin-vitest-agent@0.1.7': {}
+  '@vitest-agent/pnpm-plugin-vitest-agent@1.0.0': {}
 
   pnpm@12.26.0:
     optionalDependencies:
@@ -298,8 +298,8 @@ catalogs:
       version: 5.1.2
   vitest-agent:
     '@vitest-agent/plugin':
-      specifier: ^6.3.4
-      version: 6.3.4
+      specifier: ^7.0.0
+      version: 7.0.0
 
 overrides:
   '@effected/*>@effect/ai-anthropic': 4.2.0
@@ -335,7 +335,7 @@ overrides:
   '@effected/*>@effect/vitest': 4.2.0
   '@effected/*>effect': 4.2.0
 
-pnpmfileChecksum: sha256-zpPFclZZ2bTstfDsKgYaB8LD7OruLtbHbuhRKKFwins=
+pnpmfileChecksum: sha256-rWukBHW7+XprTvfEAIg10GK9Cte6WVRua1aLupCsqvM=
 
 importers:
 
@@ -413,7 +413,7 @@ importers:
         version: 5.1.16(@changesets/cli@3.1.0)(@commitlint/cli@21.3.0(conventional-commits-parser@7.1.4)(typescript@7.1.0-beta))(@commitlint/config-conventional@21.3.0)(@types/bun@1.4.5)(@types/node@26.6.11)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/expect@5.1.2)(husky@9.1.7)(lint-staged@17.6.3)(markdownlint-cli2-formatter-codequality@0.0.8(markdownlint-cli2@0.24.2(supports-color@8.1.1)))(markdownlint-cli2@0.24.2(supports-color@8.1.1))(react@19.3.1)(redis@6.4.0)(tsx@4.23.15)(turbo@2.11.13)(typescript@7.1.0-beta)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest-agent/plugin':
         specifier: catalog:vitest-agent
-        version: 6.3.4(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)(vitest@5.1.2)
+        version: 7.0.0(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)(vitest@5.1.2)
       '@vitest/coverage-v8':
         specifier: catalog:vitest
         version: 5.1.2(vitest@5.1.2)
@@ -1948,24 +1948,24 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@vitest-agent/cli@4.1.29':
-    resolution: {integrity: sha512-arc9NOEgmg9oX0afFn+kbz5EQf5s9ZjRrnSWP9fA/L+LnoPerC9qQpWkM1gHArN8f0jCnCo6tSGSi3aZPX9b5w==}
+  '@vitest-agent/cli@5.0.0':
+    resolution: {integrity: sha512-OJvwdhFtCROV/7jUF1KOWtKq1axxVxlza8w8GVtk3FAo0mNs5nU5PWXYAUy7RyXzrAmV0T1MvRO6ItibjGGJ0A==}
     engines: {node: '>=24.11.0'}
     hasBin: true
 
-  '@vitest-agent/engine@4.1.0':
-    resolution: {integrity: sha512-rAXhmHAujAcFOG8/ko10eFs0eUdX3j6yT6DjJWcmGwVKgXVdraa+tUCkOA0JYnL8wXDUSkWJRaCKv3SFI/xvhw==}
+  '@vitest-agent/engine@4.2.0':
+    resolution: {integrity: sha512-GrO29hvYdl7PRnYn+jgswZ6XQlY0OuNS//kr2BRdSoQ8uSPKKFvslIKgvgGHZZDlT40mYzhpaw37YITE/Lpzfg==}
     engines: {node: '>=24.11.0'}
 
-  '@vitest-agent/mcp@6.4.5':
-    resolution: {integrity: sha512-O5X3i1LrqQGiyLaC52BoU+m+vSwNG1NYjWtqQfKe2e9vDimhHy+uVLDsq1vnbWuzjbLCG8wzb+QCJ1hJDeiuFQ==}
+  '@vitest-agent/mcp@7.0.0':
+    resolution: {integrity: sha512-E/+C8jBOkrN1UeoiHF/IwK/d4L8QbyeuPB1D6BguM/6lrmIyLUx622sxpfrFThnYrJ5JWuNND9vbeA9icI5ZYA==}
     engines: {node: '>=24.11.0'}
     hasBin: true
     peerDependencies:
       vitest: ^5.1.0
 
-  '@vitest-agent/plugin@6.3.4':
-    resolution: {integrity: sha512-2dqpARhRU0NtgrdMUTNKGgGeHSXhNlLTSGj6oSbshZbZ96UwDSdGZJkL++igLoscBXwHGB9w6k29dSjanP/iXA==}
+  '@vitest-agent/plugin@7.0.0':
+    resolution: {integrity: sha512-EAuT/vGL2HDCZLJZ/DQMmFR9rdpxlGvOGaLcNID/h4DspmsZTYtJBfrYRhJxT5pHmD8x+IzH1hSHGKGqxJjEOw==}
     engines: {node: '>=24.11.0'}
     hasBin: true
     peerDependencies:
@@ -1978,53 +1978,25 @@ packages:
       '@vitest/coverage-v8':
         optional: true
 
-  '@vitest-agent/reporter@6.2.5':
-    resolution: {integrity: sha512-z2+XtJEjmj3l1vOmcrwDLNnznzsIWZNtAxFZAzZgAAed+JfycCodIMylBSOvSG0DxwQi++bPb5Pk8qXsgxnV5g==}
+  '@vitest-agent/reporter@6.3.0':
+    resolution: {integrity: sha512-D4wOtOietbRuw6k77PJAvQwxz57z6ike515yzZsRJ+iGyTPjQFo7iiPHkr31GrrPQJd2tvEq7l8P4aEr+hZumA==}
     engines: {node: '>=24.11.0'}
     peerDependencies:
-      '@effected/cli-kit': ^0.35.0
-      '@effected/env': ^0.13.0
+      '@effected/cli-kit': ^0.36.0
+      '@effected/env': ^0.14.0
       '@effected/glob': ^0.24.0
       '@effected/walker': ^0.34.0
 
-  '@vitest-agent/sdk@9.3.2':
-    resolution: {integrity: sha512-J5bA4n28EBBZ0wwEsy/l3XNsiha+OSlXB69JMc506b3K1zZgR/71Gqj3FIaVVoiARwqC3xScZHMn8iBu1QmWZg==}
+  '@vitest-agent/sdk@10.0.0':
+    resolution: {integrity: sha512-5ZVKqm1fIw/5DGIcJ/8BOHZg3gxLe5HqRKTYjdppbX3VNpBeP/DG8iUc1kIrlDuO/l+fft41wWZFBJdNdkghpA==}
     engines: {node: '>=24.11.0'}
 
-  '@vitest-agent/sidecar-darwin-arm64@2.2.27':
-    resolution: {integrity: sha512-XS5Vy0gbynqGeJbGtcVfxdKYZQB23ydm19MM9CozSc7wS3Mm0ZxV3tl5kGv1g+iG4AwobojnauOiMKeSwgbWuw==}
-    engines: {node: '>=24.11.0'}
-    cpu: [arm64]
-    os: [darwin]
-
-  '@vitest-agent/sidecar-linux-arm64@2.2.27':
-    resolution: {integrity: sha512-kMWucm4P6U48wC5q63L72xctwvQ7kCmBpepweothvt0LYQzoNWUyaxfrRwVU9HkkHgMaJ2sZAHctQ9pBTBagyQ==}
-    engines: {node: '>=24.11.0'}
-    cpu: [arm64]
-    os: [linux]
-
-  '@vitest-agent/sidecar-linux-x64@2.2.27':
-    resolution: {integrity: sha512-WNYlYr+SXmzGFwwHCY3dRicgejFh9SxFUiC32O+6TkPoihn+XurXNUPeXBwOgrUZuWKIsytm0eUvV1mmnECaqQ==}
-    engines: {node: '>=24.11.0'}
-    cpu: [x64]
-    os: [linux]
-
-  '@vitest-agent/sidecar-win32-x64@2.2.27':
-    resolution: {integrity: sha512-cOqDi0ojo7kfXgPt+ogj8h4dC+4eVunJ7bpK5JMiB695h3AUhHwk8wSS0uNsYS9AJLGq2K+MUKgRnaVwhYAPpA==}
-    engines: {node: '>=24.11.0'}
-    cpu: [x64]
-    os: [win32]
-
-  '@vitest-agent/sidecar@2.2.28':
-    resolution: {integrity: sha512-ZtmYny+H9VFwbMLkiPkh1f/n4v/jwEagADTKIn+3SuUvp/147DQzBza0hJCoQ43A6Mj1djY7EEmRoGHjxCWZlw==}
-    engines: {node: '>=24.11.0'}
-
-  '@vitest-agent/ui@6.1.5':
-    resolution: {integrity: sha512-fWOVr41wHwvGoX0F9S2oDlwqt7NJggwYvHWUZlqgTbwk7C26INh4QguRmesNnLcbc9URcx1WJDSxN3vFMLxMig==}
+  '@vitest-agent/ui@6.2.0':
+    resolution: {integrity: sha512-erXkAHXNhlm/L1z8uDH5nyfA9YX03JnVjiPZrxzwKPNHx5aANC9RLCO5ZZQFB95IOZERhMQrJIg3ShSFHb/xFw==}
     engines: {node: '>=24.11.0'}
     peerDependencies:
-      '@effected/cli-kit': ^0.35.0
-      '@effected/env': ^0.13.0
+      '@effected/cli-kit': ^0.36.0
+      '@effected/env': ^0.14.0
       '@effected/glob': ^0.24.0
       '@effected/walker': ^0.34.0
       ink: ^8.0.0
@@ -4999,20 +4971,19 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.0-beta':
     optional: true
 
-  '@vitest-agent/cli@4.1.29(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)':
+  '@vitest-agent/cli@5.0.0(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.4.0)
       '@effect/sql-sqlite-node': 4.2.0(effect@4.2.0)
-      '@effected/cli-kit': 0.35.0(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1)
+      '@effected/cli-kit': 0.36.0(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1)
       '@effected/config-file': 0.36.0(@effected/glob@0.24.0(effect@4.2.0))(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(effect@4.2.0)
-      '@effected/env': 0.13.0(effect@4.2.0)
+      '@effected/env': 0.14.0(effect@4.2.0)
       '@effected/glob': 0.24.0(effect@4.2.0)
       '@effected/kit': 0.17.0(effect@4.2.0)
       '@effected/walker': 0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0)
       '@effected/workspaces': 0.50.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(effect@4.2.0)
-      '@vitest-agent/engine': 4.1.0(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)
-      '@vitest-agent/sdk': 9.3.2
-      '@vitest-agent/sidecar': 2.2.28
+      '@vitest-agent/engine': 4.2.0(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)
+      '@vitest-agent/sdk': 10.0.0
       effect: 4.2.0
     transitivePeerDependencies:
       - '@effected/jsonc'
@@ -5025,14 +4996,14 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@vitest-agent/engine@4.1.0(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)':
+  '@vitest-agent/engine@4.2.0(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.4.0)
       '@effect/sql-sqlite-node': 4.2.0(effect@4.2.0)
       '@effected/app': 0.41.0(283103745c06003c9178b447fc6fc56a)
-      '@effected/cli-kit': 0.35.0(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1)
+      '@effected/cli-kit': 0.36.0(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1)
       '@effected/config-file': 0.36.0(@effected/glob@0.24.0(effect@4.2.0))(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(effect@4.2.0)
-      '@effected/env': 0.13.0(effect@4.2.0)
+      '@effected/env': 0.14.0(effect@4.2.0)
       '@effected/git': 0.40.0(effect@4.2.0)
       '@effected/glob': 0.24.0(effect@4.2.0)
       '@effected/jsonc': 0.26.0(effect@4.2.0)
@@ -5045,7 +5016,7 @@ snapshots:
       '@effected/workspaces': 0.50.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(effect@4.2.0)
       '@effected/xdg': 0.29.0(@effected/config-file@0.36.0(@effected/glob@0.24.0(effect@4.2.0))(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(effect@4.2.0)
       '@effected/yaml': 0.32.0(effect@4.2.0)
-      '@vitest-agent/sdk': 9.3.2
+      '@vitest-agent/sdk': 10.0.0
       effect: 4.2.0
     transitivePeerDependencies:
       - '@types/react'
@@ -5055,7 +5026,7 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@vitest-agent/mcp@6.4.5(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)(vitest@5.1.2)':
+  '@vitest-agent/mcp@7.0.0(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)(vitest@5.1.2)':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.4.0)
       '@effected/commands': 0.23.0(effect@4.2.0)
@@ -5064,8 +5035,8 @@ snapshots:
       '@effected/kit': 0.17.0(effect@4.2.0)
       '@effected/mcp-kit': 0.18.0(@effected/kit@0.17.0(effect@4.2.0))(effect@4.2.0)
       '@effected/walker': 0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0)
-      '@vitest-agent/engine': 4.1.0(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)
-      '@vitest-agent/sdk': 9.3.2
+      '@vitest-agent/engine': 4.2.0(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)
+      '@vitest-agent/sdk': 10.0.0
       effect: 4.2.0
       vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
     transitivePeerDependencies:
@@ -5076,22 +5047,20 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@vitest-agent/plugin@6.3.4(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)(vitest@5.1.2)':
+  '@vitest-agent/plugin@7.0.0(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)(vitest@5.1.2)':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.4.0)
-      '@effected/cli-kit': 0.35.0(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1)
+      '@effected/cli-kit': 0.36.0(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1)
       '@effected/commands': 0.23.0(effect@4.2.0)
-      '@effected/env': 0.13.0(effect@4.2.0)
+      '@effected/env': 0.14.0(effect@4.2.0)
       '@effected/glob': 0.24.0(effect@4.2.0)
       '@effected/walker': 0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0)
-      '@effected/workspaces': 0.50.0(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(effect@4.2.0)
-      '@vitest-agent/cli': 4.1.29(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)
-      '@vitest-agent/engine': 4.1.0(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)
-      '@vitest-agent/mcp': 6.4.5(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)(vitest@5.1.2)
-      '@vitest-agent/reporter': 6.2.5(@effected/cli-kit@0.35.0(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1))(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(redis@6.4.0)
-      '@vitest-agent/sdk': 9.3.2
+      '@vitest-agent/cli': 5.0.0(@effected/jsonc@0.26.0(effect@4.2.0))(@effected/toml@0.23.0(effect@4.2.0))(@effected/yaml@0.32.0(effect@4.2.0))(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)
+      '@vitest-agent/engine': 4.2.0(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)
+      '@vitest-agent/mcp': 7.0.0(ink@8.0.0(react@19.3.1))(react@19.3.1)(redis@6.4.0)(vitest@5.1.2)
+      '@vitest-agent/reporter': 6.3.0(@effected/cli-kit@0.36.0(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1))(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(redis@6.4.0)
+      '@vitest-agent/sdk': 10.0.0
       effect: 4.2.0
-      magic-string: 1.4.5
       vitest: 5.1.2(@types/node@26.6.11)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
     optionalDependencies:
       '@vitest/coverage-istanbul': 5.1.2(vitest@5.1.2)
@@ -5108,15 +5077,15 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@vitest-agent/reporter@6.2.5(@effected/cli-kit@0.35.0(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1))(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(redis@6.4.0)':
+  '@vitest-agent/reporter@6.3.0(@effected/cli-kit@0.36.0(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1))(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(redis@6.4.0)':
     dependencies:
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.4.0)
-      '@effected/cli-kit': 0.35.0(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1)
-      '@effected/env': 0.13.0(effect@4.2.0)
+      '@effected/cli-kit': 0.36.0(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1)
+      '@effected/env': 0.14.0(effect@4.2.0)
       '@effected/glob': 0.24.0(effect@4.2.0)
       '@effected/walker': 0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0)
-      '@vitest-agent/sdk': 9.3.2
-      '@vitest-agent/ui': 6.1.5(@effected/cli-kit@0.35.0(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1))(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(ink@8.0.0(react@19.3.1))(react@19.3.1)
+      '@vitest-agent/sdk': 10.0.0
+      '@vitest-agent/ui': 6.2.0(@effected/cli-kit@0.36.0(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1))(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(ink@8.0.0(react@19.3.1))(react@19.3.1)
       effect: 4.2.0
       ink: 8.0.0(react@19.3.1)
       react: 19.3.1
@@ -5127,41 +5096,19 @@ snapshots:
       - redis
       - utf-8-validate
 
-  '@vitest-agent/sdk@9.3.2':
+  '@vitest-agent/sdk@10.0.0':
     dependencies:
       acorn: 8.19.0
       acorn-typescript: 1.4.13(acorn@8.19.0)
       effect: 4.2.0
 
-  '@vitest-agent/sidecar-darwin-arm64@2.2.27':
-    optional: true
-
-  '@vitest-agent/sidecar-linux-arm64@2.2.27':
-    optional: true
-
-  '@vitest-agent/sidecar-linux-x64@2.2.27':
-    optional: true
-
-  '@vitest-agent/sidecar-win32-x64@2.2.27':
-    optional: true
-
-  '@vitest-agent/sidecar@2.2.28':
+  '@vitest-agent/ui@6.2.0(@effected/cli-kit@0.36.0(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1))(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(ink@8.0.0(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@effected/commands': 0.23.0(effect@4.2.0)
-      effect: 4.2.0
-    optionalDependencies:
-      '@vitest-agent/sidecar-darwin-arm64': 2.2.27
-      '@vitest-agent/sidecar-linux-arm64': 2.2.27
-      '@vitest-agent/sidecar-linux-x64': 2.2.27
-      '@vitest-agent/sidecar-win32-x64': 2.2.27
-
-  '@vitest-agent/ui@6.1.5(@effected/cli-kit@0.35.0(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1))(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(ink@8.0.0(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@effected/cli-kit': 0.35.0(@effected/env@0.13.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1)
-      '@effected/env': 0.13.0(effect@4.2.0)
+      '@effected/cli-kit': 0.36.0(@effected/env@0.14.0(effect@4.2.0))(@effected/glob@0.24.0(effect@4.2.0))(@effected/walker@0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0))(effect@4.2.0)(ink@8.0.0(react@19.3.1))(react@19.3.1)
+      '@effected/env': 0.14.0(effect@4.2.0)
       '@effected/glob': 0.24.0(effect@4.2.0)
       '@effected/walker': 0.34.0(@effected/glob@0.24.0(effect@4.2.0))(effect@4.2.0)
-      '@vitest-agent/sdk': 9.3.2
+      '@vitest-agent/sdk': 10.0.0
       effect: 4.2.0
     optionalDependencies:
       ink: 8.0.0(react@19.3.1)

@@ -161,7 +161,7 @@ pnpm ci:test                           # The gate, then the suite with coverage
 
 `ci:test` runs `scripts/check-test-collection.mjs` **before** vitest. A `*.test.ts` the runner's project discovery skips does not run, does not fail and does not appear in any report — the suite stays green over tests that never ran, and `--pass-with-no-tests` means collecting *nothing* also exits 0. The script asks vitest what it actually collected (`vitest list --json`) and diffs that against what is on disk, so it catches an exclusion rule nobody has learned about yet. `__test__/test-placement.test.ts` covers the same ground from the other side, against a known list of sanctioned directories.
 
-A CLI file argument does **not** filter to a single file here (vitest projects are discovered via the vitest-agent plugin) — to run specific files, use the vitest-agent MCP `run_tests` tool with a `files` array.
+`vitest.config.ts` states its one project and its tags explicitly (vitest-agent plugin 7 removed `AgentPlugin.discover()`): a new test file is collected only if it matches the project's `include`, and a file gets the `int`/`e2e` timeout only if it carries a `@module-tag` comment. Prefer the vitest-agent MCP `run_tests` tool with a `files` array to run specific files.
 
 ### Git Workflow
 

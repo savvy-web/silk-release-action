@@ -14,7 +14,7 @@ pnpm test --watch                                # Watch mode
 pnpm ci:test                                     # CI mode
 ```
 
-A CLI file argument does __not__ filter to a single file in this repo (vitest projects come from the vitest-agent plugin). To run specific files, use the vitest-agent MCP `run_tests` tool with a `files` array (e.g. `["__test__/native-version.test.ts"]`).
+The project and its tags are written out in `vitest.config.ts`; an integration file carries `@module-tag int` in its header comment to get the `int` timeout. To run specific files, use the vitest-agent MCP `run_tests` tool with a `files` array (e.g. `["__test__/native-version.test.ts"]`).
 
 __Every test lives at or below `__test__/`.__ There are no co-located `src/**/*.test.ts`: unit
 tests mirror the source layout under `__test__/unit/` (`unit/release/`, `unit/utilities/`,
@@ -69,7 +69,7 @@ than reporting "all green".
 
 ## Coverage Requirements
 
-85% threshold for branches, functions, lines, and statements (`vitest.config.ts`).
+No coverage gate: `vitest.config.ts` sets no `coverage.thresholds`, so coverage never fails a run. `coverageTargets` (90 lines/functions/statements, 85 branches) is reported as a separate verdict only.
 
 ## Test Utilities
 
@@ -159,4 +159,4 @@ Load before migrating any suite to `it.effect`.
 __Mock not called:__ ensure `vi.mock(...)` is hoisted above imports and the subject imports the
 exact mocked path.
 
-__Coverage below threshold:__ run `pnpm test`, check uncovered line numbers, add tests for those paths.
+__Coverage below target:__ run `pnpm test:coverage`, check uncovered line numbers, add tests for those paths.
