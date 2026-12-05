@@ -15,6 +15,7 @@ import { Action, ActionOutputs, ActionState, GitHubToken } from "@effected/githu
 import type { Layer } from "effect";
 import { Effect, Option } from "effect";
 import type { Signature } from "effect/crypto";
+import type { HttpClient } from "effect/http";
 import { ReleaseResultState, STATE_KEYS, StartTimeState } from "./state.js";
 
 /**
@@ -88,12 +89,13 @@ export const post = Effect.gen(function* () {
  *
  * @remarks
  * `GitHubToken.dispose` needs a `GitHubApp`, whose App JWT is signed through
- * core's `Signature` service. `Signature` and `ActionState` both arrive from
- * `ActionRuntime` via `Action.run`.
+ * core's `Signature` service and the revocation goes out through `HttpClient`.
+ * `Signature`, `HttpClient` and `ActionState` all arrive from `ActionRuntime`
+ * via `Action.run`.
  *
  * @public
  */
-export const PostLive: Layer.Layer<GitHubApp, never, Signature.Signature> = GitHubApp.layer;
+export const PostLive: Layer.Layer<GitHubApp, never, HttpClient.HttpClient | Signature.Signature> = GitHubApp.layer;
 
 /* v8 ignore next 3 -- entry-point guard, only runs in GitHub Actions */
 if (process.env.GITHUB_ACTIONS) {
