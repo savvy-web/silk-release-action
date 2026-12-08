@@ -37,7 +37,6 @@ import { SigstoreSigner } from "@effected/sbom";
 import { Effect, Layer } from "effect";
 import type { Digest } from "effect/crypto";
 import type { HttpClient } from "effect/http";
-import { FetchHttpClient } from "effect/http";
 import { ReleaseLive } from "../release/layers.js";
 import { readInputs } from "../schema/inputs.js";
 
@@ -64,7 +63,6 @@ export type AppServices =
 	| GitHubRelease
 	| GitHubRepository
 	| GitTag
-	| HttpClient.HttpClient
 	| NpmRegistry
 	| OidcTokenIssuer
 	| PackagePublish
@@ -136,8 +134,9 @@ export const makeAppLayer = (dryRun: boolean): Layer.Layer<AppServices, never, A
 		PullRequestComment.layer,
 	).pipe(Layer.provide(githubClient));
 
-	// Registry reads are HTTP, not `npm view` subprocesses.
-	const npmRegistry = NpmRegistry.layer.pipe(Layer.provide(FetchHttpClient.layer));
+	// Registry reads are HTTP, not `npm view` subprocesses. The `HttpClient`
+	// they go out through is the runtime's, required rather than rebuilt here.
+	const npmRegistry = NpmRegistry.layer;
 
 	// `PackagePublish` dispatches npm through `LocalExec`: `NpmExecutor.dlx`
 	// resolves to `pnpm dlx npm@12` through that launcher. A dlx executor with no
@@ -180,7 +179,6 @@ export const makeAppLayer = (dryRun: boolean): Layer.Layer<AppServices, never, A
 		sigstore,
 		// The subprocess seam `Run` needs, plus FileSystem/Path for later phases.
 		NodeServices.layer,
-		FetchHttpClient.layer,
 		DryRun.layerFrom(dryRun),
 	);
 };
