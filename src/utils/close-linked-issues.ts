@@ -20,6 +20,7 @@ import type { GitHubClient, GitHubError, LinkedIssue, Repo } from "@effected/git
 import { CheckRun, CheckRunOutput, CommentMarker, GitHubIssue } from "@effected/github";
 import { ActionEnvironment, ActionOutputs } from "@effected/github-actions";
 import { Effect } from "effect";
+import { completeCheckRun } from "./complete-check-run.js";
 import { issueUrl, resolveServerUrl } from "./github-urls.js";
 import { wasClosedByPullRequestOrFalse } from "./issue-close-attribution.js";
 import { summaryWriter } from "./summary-writer.js";
@@ -220,7 +221,7 @@ export const closeLinkedIssues = (
 		const checks = yield* CheckRun;
 		const ghIssues = yield* GitHubIssue;
 
-		const { sha, repository } = yield* env.github;
+		const { sha, repository } = yield* env.pickGitHub("sha", "repository");
 		const [owner, repo] = repository.split("/");
 
 		const checkName = dryRun ? "🧪 Close Linked Issues (Dry Run)" : "Close Linked Issues";
@@ -240,7 +241,8 @@ export const closeLinkedIssues = (
 		yield* Effect.logInfo(`Found ${linked.length} linked issue(s) for PR #${prNumber}`);
 
 		if (linked.length === 0) {
-			yield* checks.complete(
+			yield* completeCheckRun(
+				checkName,
 				checkId,
 				"success",
 				CheckRunOutput.make({
@@ -281,7 +283,8 @@ export const closeLinkedIssues = (
 		]);
 
 		const conclusion = failedCount > 0 ? "neutral" : "success";
-		yield* checks.complete(
+		yield* completeCheckRun(
+			checkName,
 			checkId,
 			conclusion,
 			CheckRunOutput.make({
