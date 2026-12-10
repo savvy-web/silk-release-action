@@ -145,7 +145,7 @@ const scan = (pattern: RegExp): ScanResult => {
  */
 export const scanInputReads = (): ScanResult =>
 	scan(
-		/ActionInput\.(?:string|boolean|integer|redacted|lines|list|pairs|schema)\(\s*(?:"([^"]+)"|([A-Za-z_$][\w$]*))/g,
+		/ActionInput\.(?:string|trimmed|trimmedRedacted|boolean|integer|redacted|lines|list|pairs|schema)\(\s*(?:"([^"]+)"|([A-Za-z_$][\w$]*))/g,
 	);
 
 /**

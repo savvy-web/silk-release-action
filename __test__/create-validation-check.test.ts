@@ -18,7 +18,7 @@
  */
 
 import type { CheckRunOutput } from "@effected/github";
-import { CheckRun, CheckRunRef, Repo, RepoRef } from "@effected/github";
+import { CheckRun, CheckRunRef, GitHubError, Repo, RepoRef } from "@effected/github";
 import { ActionEnvironment, ActionOutputs } from "@effected/github-actions";
 import { Effect, Layer, Logger } from "effect";
 import { describe, expect, it } from "vitest";
@@ -39,6 +39,8 @@ interface Fixtures {
 	summaries: string[];
 	/** What `CheckRun.create` reports back as the run's web URL. */
 	createUrl: string;
+	/** When set, `CheckRun.complete` fails the way the issue #563 404 did. */
+	failComplete?: boolean;
 }
 
 const makeFixtures = (createUrl = "https://github.com/owner/repo/runs/99"): Fixtures => ({
@@ -87,9 +89,17 @@ const runStage = (
 					});
 				}),
 			complete: (id, conclusion, output) =>
-				Effect.sync(() => {
-					f.completed.push({ id, conclusion, output });
-				}),
+				f.failComplete === true
+					? Effect.fail(
+							new GitHubError({
+								kind: "notFound",
+								operation: "CheckRun.complete",
+								reason: "PATCH check-runs/4242 failed (404)",
+							}),
+						)
+					: Effect.sync(() => {
+							f.completed.push({ id, conclusion, output });
+						}),
 		}),
 		Layer.succeed(Repo, RepoRef.make({ owner: "owner", repo: "repo" })),
 	);
@@ -115,6 +125,19 @@ const mixedValidations: ReadonlyArray<ValidationResult> = [
 ];
 
 describe("createValidationCheck", () => {
+	it("does not fail when completing the check run fails, and keeps the run's URL (issue #563)", async () => {
+		const f = { ...makeFixtures(), failComplete: true };
+
+		const result = await runStage(passingValidations, false, f);
+
+		// The check run exists and is reachable, only left in progress: the phase
+		// carries on, keeps the URL, and still writes the job summary.
+		expect(result.success).toBe(true);
+		expect(result.htmlUrl).toBe("https://github.com/owner/repo/runs/99");
+		expect(f.completed).toEqual([]);
+		expect(f.summaries).toHaveLength(1);
+	});
+
 	it("creates a completed check run with the per-step results table when no extraBody is supplied", async () => {
 		const f = makeFixtures();
 

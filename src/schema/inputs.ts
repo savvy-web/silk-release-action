@@ -234,27 +234,23 @@ const loadInputs: Config.Config<Inputs> = Config.all({
 	targetBranch: ActionInput.string("target-branch").pipe(Config.withDefault("main")),
 	autoMerge: autoMergeMethodConfig,
 	dryRun: ActionInput.boolean("dry-run").pipe(Config.withDefault(false)),
-	phase: ActionInput.string("phase").pipe(
-		Config.withDefault(""),
-		Config.mapEffect((raw) => {
-			const value = raw.trim();
-			if (value === "") return Effect.succeedNone;
-			return Schema.decodeUnknownEffect(WorkflowPhaseSchema)(value).pipe(
-				Effect.map(Option.some),
-				Effect.mapError((error) => new Config.ConfigError(error)),
-			);
-		}),
+	// `trimmed`: surrounding whitespace is dropped and a blank value is
+	// unsupplied, so `Config.option` answers `None` for "", "  " or absent.
+	phase: ActionInput.trimmed("phase").pipe(
+		Config.option,
+		Config.mapEffect((value) =>
+			Option.isNone(value)
+				? Effect.succeedNone
+				: Schema.decodeUnknownEffect(WorkflowPhaseSchema)(value.value).pipe(
+						Effect.map(Option.some),
+						Effect.mapError((error) => new Config.ConfigError(error)),
+					),
+		),
 	),
 	npmToken: ActionInput.string("npm-token").pipe(Config.withDefault("")),
 	strictWarnings: ActionInput.boolean("strict-warnings").pipe(Config.withDefault(false)),
 	sbomConfig: ActionInput.string("sbom-config").pipe(Config.withDefault("")),
-	onBuild: ActionInput.string("on-build").pipe(
-		Config.withDefault(""),
-		Config.map((raw) => {
-			const value = raw.trim();
-			return value === "" ? Option.none<string>() : Option.some(value);
-		}),
-	),
+	onBuild: ActionInput.trimmed("on-build").pipe(Config.option),
 	customRegistries: ActionInput.lines("custom-registries").pipe(
 		Config.withDefault([]),
 		Config.mapEffect(parseCustomRegistries),
@@ -267,16 +263,16 @@ const loadInputs: Config.Config<Inputs> = Config.all({
 			Schema.decodeUnknownEffect(Schema.Natural)(value).pipe(Effect.mapError((error) => new Config.ConfigError(error))),
 		),
 	),
-	snapshotTag: ActionInput.string("snapshot-tag").pipe(
-		Config.withDefault(""),
-		Config.mapEffect((raw) => {
-			const value = raw.trim();
-			if (value === "") return Effect.succeedNone;
-			return Schema.decodeUnknownEffect(SnapshotTagSchema)(value).pipe(
-				Effect.map(Option.some),
-				Effect.mapError((error) => new Config.ConfigError(error)),
-			);
-		}),
+	snapshotTag: ActionInput.trimmed("snapshot-tag").pipe(
+		Config.option,
+		Config.mapEffect((value) =>
+			Option.isNone(value)
+				? Effect.succeedNone
+				: Schema.decodeUnknownEffect(SnapshotTagSchema)(value.value).pipe(
+						Effect.map(Option.some),
+						Effect.mapError((error) => new Config.ConfigError(error)),
+					),
+		),
 	),
 });
 

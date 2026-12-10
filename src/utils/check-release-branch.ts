@@ -12,6 +12,7 @@ import { CheckRun, CheckRunOutput, GitBranch, PullRequest } from "@effected/gith
 import type { ActionEnvironmentError, ActionOutputError } from "@effected/github-actions";
 import { ActionEnvironment, ActionOutputs } from "@effected/github-actions";
 import { Effect } from "effect";
+import { completeCheckRun } from "./complete-check-run.js";
 import { summaryWriter } from "./summary-writer.js";
 
 /** Result of checking the release branch state. */
@@ -45,7 +46,7 @@ export const checkReleaseBranch = (
 		const branches = yield* GitBranch;
 		const prs = yield* PullRequest;
 
-		const { sha, repository } = yield* env.github;
+		const { sha, repository } = yield* env.pickGitHub("sha", "repository");
 		const [owner] = repository.split("/");
 
 		// 1. Does the branch exist?
@@ -112,7 +113,12 @@ export const checkReleaseBranch = (
 		]);
 
 		const { id: checkId } = yield* checks.create(checkTitle, sha);
-		yield* checks.complete(checkId, "success", CheckRunOutput.make({ title: checkSummary, summary: checkDetails }));
+		yield* completeCheckRun(
+			checkTitle,
+			checkId,
+			"success",
+			CheckRunOutput.make({ title: checkSummary, summary: checkDetails }),
+		);
 
 		// 4. Job summary.
 		yield* outputs.summary(

@@ -19,6 +19,7 @@ import type { Config, FileSystem } from "effect";
 import { Cause, Effect, Option } from "effect";
 import type { ChildProcessSpawner } from "effect/process";
 import { ChildProcess } from "effect/process";
+import { completeCheckRun } from "./complete-check-run.js";
 import { summaryWriter } from "./summary-writer.js";
 import { emitConciseMarker, readTurboDiagnostics, renderTurboCacheSection } from "./turbo-summary.js";
 
@@ -154,7 +155,7 @@ export const validateBuilds = (
 		// The rehearsal decision comes from the service, not a re-read of the input.
 		const dryRun = yield* (yield* DryRun).isDryRun;
 
-		const { sha } = yield* env.github;
+		const { sha } = yield* env.pickGitHub("sha");
 
 		const { cmd: buildCmd, args: buildArgs } = buildInvocation(packageManager);
 		yield* Effect.logInfo(`Running build command: ${buildCmd} ${buildArgs.join(" ")}`);
@@ -330,7 +331,8 @@ export const validateBuilds = (
 		// routes the output through `wireOutput`, which calls
 		// `CheckRunOutput.truncated()` unconditionally — capping `summary` on BYTES
 		// and slicing annotations to `CheckRunOutput.MAX_ANNOTATIONS` (50).
-		yield* checks.complete(
+		yield* completeCheckRun(
+			checkTitle,
 			checkRun.id,
 			success ? "success" : "failure",
 			CheckRunOutput.make({ title: checkSummary, summary: checkDetails, annotations }),

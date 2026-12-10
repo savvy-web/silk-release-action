@@ -9,6 +9,7 @@ import type { ActionEnvironmentError, ActionOutputError } from "@effected/github
 import { ActionEnvironment, ActionOutputs } from "@effected/github-actions";
 import { Effect } from "effect";
 import type { ValidationResult } from "../types/shared-types.js";
+import { completeCheckRun } from "./complete-check-run.js";
 import { summaryWriter } from "./summary-writer.js";
 
 // `capCheckSummary` and `GITHUB_CHECK_SUMMARY_LIMIT` lived here and are gone.
@@ -62,7 +63,7 @@ export const createValidationCheck = (
 		const outputs = yield* ActionOutputs;
 		const checks = yield* CheckRun;
 
-		const { sha } = yield* env.github;
+		const { sha } = yield* env.pickGitHub("sha");
 
 		const success = validations.every((v) => v.success);
 		const failedChecks = validations.filter((v) => !v.success);
@@ -106,7 +107,8 @@ export const createValidationCheck = (
 		// satisfies it. No `capCheckSummary` here — `CheckRun.complete` pipes the
 		// output through `wireOutput`, which calls `CheckRunOutput.truncated()`
 		// unconditionally. Capping first would truncate twice.
-		yield* checks.complete(
+		yield* completeCheckRun(
+			checkTitle,
 			checkId,
 			success ? "success" : "failure",
 			CheckRunOutput.make({ title: checkSummary, summary: checkDetails }),

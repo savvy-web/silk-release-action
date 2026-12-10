@@ -82,7 +82,7 @@ export const runValidation = (inputs: Inputs) =>
 		// preserves the existing advisory-warning semantics.
 		const strictWarnings = inputs.strictWarnings;
 		const packageManager = yield* detectPackageManager;
-		const { repositoryOwner: owner, sha } = yield* env.github;
+		const { repositoryOwner: owner, sha } = yield* env.pickGitHub("repositoryOwner", "sha");
 
 		yield* (yield* ActionLogger).phase(
 			"Phase 2: Validation",

@@ -24,6 +24,7 @@ import { ActionEnvironment, ActionOutputs, DryRun } from "@effected/github-actio
 import { collectReferenceLists } from "@effected/github-references";
 import { Effect, Option } from "effect";
 import type { BranchRefs } from "../schema/inputs.js";
+import { completeCheckRun } from "./complete-check-run.js";
 import { commitUrl, resolveServerUrl } from "./github-urls.js";
 import { summaryWriter } from "./summary-writer.js";
 
@@ -463,7 +464,7 @@ const linkIssuesToPR = (
 		const env = yield* ActionEnvironment;
 		const issues = yield* GitHubIssue;
 		const prSvc = yield* PullRequest;
-		const { sha } = yield* env.github;
+		const { sha } = yield* env.pickGitHub("sha");
 
 		yield* Effect.logInfo(`Looking for PR associated with commit ${sha}`);
 
@@ -539,7 +540,7 @@ export const linkIssuesFromCommits = (
 		const { releaseBranch, targetBranch } = refs;
 		const dryRun = yield* (yield* DryRun).isDryRun;
 
-		const { sha, repository } = yield* env.github;
+		const { sha, repository } = yield* env.pickGitHub("sha", "repository");
 		const [owner, repo] = repository.split("/");
 
 		yield* Effect.logInfo("Linking issues from commits");
@@ -576,7 +577,12 @@ export const linkIssuesFromCommits = (
 		]);
 
 		const { id: checkId, url: htmlUrl } = yield* checks.create(checkTitle, sha);
-		yield* checks.complete(checkId, "success", CheckRunOutput.make({ title: checkSummary, summary: checkDetails }));
+		yield* completeCheckRun(
+			checkTitle,
+			checkId,
+			"success",
+			CheckRunOutput.make({ title: checkSummary, summary: checkDetails }),
+		);
 		yield* outputs.summary(checkDetails);
 
 		if (linkedIssues.length > 0 && !dryRun) {

@@ -40,6 +40,7 @@ import type { ChangesetConfig } from "../release/changeset-config.js";
 import type { BranchRefs } from "../schema/inputs.js";
 import { applyAutoMerge } from "./auto-merge.js";
 import { resolveSignoff } from "./commit-signoff.js";
+import { completeCheckRun } from "./complete-check-run.js";
 import type { ConsumedChangesetError } from "./consumed-changesets.js";
 import { verifyConsumedChangesetsRemoved } from "./consumed-changesets.js";
 import { isSinglePackage } from "./detect-repo-type.js";
@@ -161,7 +162,7 @@ export const updateReleaseBranch = (
 		const { releaseBranch, targetBranch } = refs;
 		const dryRun = yield* (yield* DryRun).isDryRun;
 
-		const { sha, repository } = yield* env.github;
+		const { sha, repository } = yield* env.pickGitHub("sha", "repository");
 		const [owner, repo] = repository.split("/");
 		// GHES. `getOptional` rather than `env.github.serverUrl`: absence has a
 		// correct default rather than being a failure, and only GHES sets it.
@@ -630,7 +631,8 @@ export const updateReleaseBranch = (
 		const { id: checkId } = yield* checks.create(checkTitle, sha);
 		// `CheckRunOutput` is a `Schema.Class`; an object literal no longer
 		// satisfies it. The kit caps the summary itself in `wireOutput`.
-		yield* checks.complete(
+		yield* completeCheckRun(
+			checkTitle,
 			checkId,
 			branchDeleted ? "neutral" : "success",
 			CheckRunOutput.make({ title: checkConclusionTitle, summary: checkDetails }),

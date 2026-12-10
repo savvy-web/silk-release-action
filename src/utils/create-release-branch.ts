@@ -37,6 +37,7 @@ import type { ChangesetConfig } from "../release/changeset-config.js";
 import type { BranchRefs } from "../schema/inputs.js";
 import { applyAutoMerge } from "./auto-merge.js";
 import { resolveSignoff } from "./commit-signoff.js";
+import { completeCheckRun } from "./complete-check-run.js";
 import { isSinglePackage } from "./detect-repo-type.js";
 import { isMonorepoForTagging } from "./determine-tag-strategy.js";
 import { formatWorkspaceWithBiome } from "./format-workspace.js";
@@ -132,7 +133,7 @@ export const createReleaseBranch = (
 		const { releaseBranch, targetBranch } = refs;
 		const dryRun = yield* (yield* DryRun).isDryRun;
 
-		const { sha, repository } = yield* env.github;
+		const { sha, repository } = yield* env.pickGitHub("sha", "repository");
 
 		yield* Effect.logInfo(`Creating branch '${releaseBranch}' from '${targetBranch}' HEAD`);
 		if (!dryRun) {
@@ -193,7 +194,8 @@ export const createReleaseBranch = (
 
 			const checkTitle = dryRun ? "🧪 Create Release Branch (Dry Run)" : "Create Release Branch";
 			const { id: noChangesId } = yield* checks.create(checkTitle, sha);
-			yield* checks.complete(
+			yield* completeCheckRun(
+				checkTitle,
 				noChangesId,
 				"neutral",
 				CheckRunOutput.make({
@@ -459,7 +461,8 @@ export const createReleaseBranch = (
 
 		const checkTitle = dryRun ? "🧪 Create Release Branch (Dry Run)" : "Create Release Branch";
 		const { id: finalCheckId } = yield* checks.create(checkTitle, sha);
-		yield* checks.complete(
+		yield* completeCheckRun(
+			checkTitle,
 			finalCheckId,
 			"success",
 			CheckRunOutput.make({

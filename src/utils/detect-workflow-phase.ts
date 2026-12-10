@@ -86,7 +86,7 @@ const attemptReleaseCommitDetection = (
 	Effect.gen(function* () {
 		const env = yield* ActionEnvironment;
 		const pr = yield* PullRequest;
-		const { sha, repository } = yield* env.github;
+		const { sha, repository } = yield* env.pickGitHub("sha", "repository");
 		const [owner] = repository.split("/");
 
 		// Strategy 1: associated PRs.
@@ -180,7 +180,7 @@ export const detectWorkflowPhase = (
 		const env = yield* ActionEnvironment;
 		const { releaseBranch, targetBranch, explicitPhase } = options;
 
-		const { ref, eventName } = yield* env.github;
+		const { ref, eventName } = yield* env.pickGitHub("ref", "eventName");
 		const payload = yield* readEventPayload();
 
 		const commitMessage = payload.head_commit?.message ?? "";

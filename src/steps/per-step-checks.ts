@@ -26,6 +26,7 @@ import type { Repo } from "@effected/github";
 import { CheckRun, CheckRunOutput } from "@effected/github";
 import { Effect } from "effect";
 import type { CheckConclusion } from "../release/validation-checks.js";
+import { completeCheckRun } from "../utils/complete-check-run.js";
 
 /**
  * The three per-step check URLs, in the order they are created.
@@ -126,9 +127,7 @@ export const createPerStepCheck = (
 		// `CheckRunOutput` is a `Schema.Class`; an object literal no longer
 		// satisfies it. No `capCheckSummary` — `complete` pipes the output through
 		// `wireOutput`, which truncates on every request.
-		yield* checks
-			.complete(created.id, conclusion, CheckRunOutput.make({ title, summary }))
-			.pipe(Effect.catch((e) => Effect.logWarning(`Failed to complete check run "${title}": ${e.message}`)));
+		yield* completeCheckRun(title, created.id, conclusion, CheckRunOutput.make({ title, summary }));
 		// `CheckRunRef` exposes `url`, not `htmlUrl`. The kit builds it as
 		// `raw.html_url ?? ""`, so the empty-string sentinel is preserved.
 		return created.url;

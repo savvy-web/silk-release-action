@@ -60,7 +60,7 @@ export const pre = Effect.gen(function* () {
 	const privateKey = yield* ActionInput.redacted("app-private-key");
 	// `owner` preserves the predecessor's auto-resolution of the installation
 	// from the repository owner when no explicit installation id is given.
-	const { repositoryOwner } = yield* env.github;
+	const { repositoryOwner } = yield* env.pickGitHub("repositoryOwner");
 
 	yield* Effect.logInfo("Generating GitHub App installation token...");
 	const token = yield* GitHubToken.provision({ appId, privateKey, owner: repositoryOwner });
