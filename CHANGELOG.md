@@ -1,5 +1,38 @@
 # @savvy-web/silk-release-action
 
+## 5.12.12
+
+### Bug Fixes
+
+- A check run that cannot be completed no longer fails the phase. Phase 1 (Create Release Branch, Update Release Branch, Check Release Branch), Phase 2 (Release Validation Summary, Build Validation, Link Issues from Commits) and the close-issues step now log a warning naming the check and carry on. The check run is left in progress and keeps its link. Before this fix, a `PATCH …check-runs/{id} failed (404)` sent right after the run was created failed the whole job, even though the release work had already succeeded. The bundled `@effected/github` also retries that 404 now, so the warning should be rare. Closes #563.
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/changesets | dependency | updated | ^0.17.0 | ^0.17.2 |
+| @effected/git | dependency | updated | ^0.44.0 | ^0.45.0 |
+| @effected/github-actions | dependency | updated | ^0.40.3 | ^0.42.0 |
+| @effected/npm | dependency | updated | ^0.38.0 | ^0.38.1 |
+| @effected/package-json | dependency | updated | ^0.35.3 | ^0.35.4 |
+| @effected/sbom | dependency | updated | ^0.23.0 | ^0.23.1 |
+| @effected/schemastore | dependency | updated | ^0.37.3 | ^0.37.4 |
+| @effected/workspaces | dependency | updated | ^0.52.0 | ^0.52.2 |
+| @savvy-web/silk-effects | dependency | updated | ^15.0.3 | ^15.0.4 |
+
+[#613][#613]
+
+### Maintenance
+
+- The `phase`, `on-build` and `snapshot-tag` inputs are read with the kit's trimmed input reader. A value of only whitespace still counts as unset.
+- GitHub context reads now ask only for the fields each step uses, so a missing unrelated runner variable can no longer fail them. [#613][#613]
+
+### Thanks
+
+Thanks to [@savvy-web-bot](https://github.com/apps/savvy-web-bot) for their contributions!
+
+[#613]: https://github.com/savvy-web/silk-release-action/pull/613
+
 ## 5.12.11
 
 ### Dependencies
