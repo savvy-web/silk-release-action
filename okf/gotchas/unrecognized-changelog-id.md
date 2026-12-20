@@ -1,7 +1,7 @@
 ---
 type: Gotcha
 title: An unrecognized changelog id silently degrades publishability to vanilla rules
-description: "Phase 3 publishing a dev artifact with unresolved catalog: / workspace: specifiers looks like a broken build, but the real cause is a changeset changelog id the bundled silk-effects' silk-marker set does not recognize."
+description: "Phase 3 publishing a dev artifact with unresolved catalog: / workspace: specifiers looks like a broken build, but the real cause is a changeset changelog id the bundled silk-engine's silk-marker set does not recognize."
 resource: ../../src/release/changeset-config.ts
 tags:
   - release
@@ -15,11 +15,11 @@ sources:
     resource: "https://github.com/savvy-web/silk-release-action/issues/143"
 generated:
   by: okfit/claude-code
-  at: 2026-09-13T19:54:03Z
+  at: 2026-12-20T04:27:27Z
 status: draft
 x-okfit-integrity:
   generated:
-    body: d73132d6a20e7ae1
+    body: 8038a87c744704ed
 ---
 
 # An unrecognized changelog id silently degrades publishability to vanilla rules
@@ -38,7 +38,7 @@ That the build is broken, or that native versioning wrote a bad package.
 ## What is true
 
 `src/release/changeset-config.ts` re-exports the silk `ChangesetConfig`
-service, composed with the bundled silk-effects `ChangesetConfigReader`.
+service, composed with the bundled silk-engine `ChangesetConfigReader`.
 [^changeset-config] `ChangesetConfig.mode` is decoded from the changelog
 id in the consumer's `.changeset/config.json`, and that decode is
 load-bearing for which publishability rules apply:
@@ -56,14 +56,16 @@ changelog ids and missed `@savvy-web/changelog` — the id current
 publish its dev target with unresolved `catalog:` specifiers
 ([issue #143](https://github.com/savvy-web/silk-release-action/issues/143),
 surfaced through `yaml-effect@0.7.1`).[^issue-143] silk-effects 3.0.1+
-added `@savvy-web/changelog` to its silk-marker set, and the version
-installed in this repository today is well past that fix. The trap is
+added `@savvy-web/changelog` to its silk-marker set, and its successor
+`@savvy-web/silk-engine`, which this repository installs today, carries that
+fix. The trap is
 not closed, though: it recurs for any *new* changelog id introduced to
-this ecosystem until the bundled silk-effects library learns it too, so a
+this ecosystem until the bundled silk-engine library learns it too, so a
 green Phase 3 that published the wrong byte group is reason to check the
 changelog id in `.changeset/config.json` against the installed
-`@savvy-web/silk-effects` version's silk-marker set before suspecting the
-build.
+`@savvy-web/silk-engine` version's silk-marker set before suspecting the
+build. silk 6 writes the id `@savvy-web/silk/changelog`: silk-engine 6.0.1's marker
+set and the action's own id map both hold it.
 
 [^changeset-config]: `../../src/release/changeset-config.ts`
 [^issue-143]: `https://github.com/savvy-web/silk-release-action/issues/143`

@@ -146,7 +146,9 @@ inputs:
         https://registry.savvyweb.systems/npm/~savvy/_authToken=<release-reader>
       `_pnprWorkload=<audience>` carries no secret: right before each upload
       the action mints `pnpr_workload_<OIDC token>` for that audience, masks it
-      and writes it as the npmrc's only token for the URL. It authenticates
+      and writes it as the npmrc's only token for the URL (or, for a target
+      with `provenance: true`, to a private npmrc, because pnpm signs and
+      publishes that one). It authenticates
       the upload and nothing else, so the `_authToken` on the same URL becomes
       the READ credential (integrity probe, snapshot probe, post-publish
       confirmation). Requires `permissions: id-token: write` on the job. A

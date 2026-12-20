@@ -11,11 +11,11 @@ sources:
     resource: ../../.github/workflows/release.yml
 generated:
   by: okfit/claude-code
-  at: 2026-09-13T19:54:03Z
+  at: 2026-12-20T04:27:27Z
 status: draft
 x-okfit-integrity:
   generated:
-    body: 43d44a9e5de0a234
+    body: e130dca6cd09c541
 ---
 
 # The shared release workflow
@@ -29,7 +29,7 @@ it, such as `silk-router-action`) can set explicitly to skip this
 action's own phase auto-detection. It also owns the zero-install
 contract for Phase 1: the workflow passes `install-deps: false` so branch
 management runs without a consumer package install, relying entirely on
-the bundled silk-effects `ReleasePlanner` — see
+the bundled silk-engine `ReleasePlanner` — see
 [Native versioning](../decisions/native-versioning.md).
 
 ## Edge

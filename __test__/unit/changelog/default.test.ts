@@ -2,7 +2,7 @@
  * The bundled vanilla changelog module.
  *
  * The action ships this module for repos whose changesets config names
- * `@changesets/cli/changelog`. Its implementation is silk-effects'
+ * `@changesets/cli/changelog`. Its implementation is silk-engine'
  * `Changesets.vanillaChangelogFunctions` re-export — not a direct
  * `@changesets/changelog-git` dependency — so the action carries one
  * changesets vendor surface instead of two.
@@ -10,12 +10,12 @@
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { Changesets } from "@savvy-web/silk-effects";
+import { Changesets } from "@savvy-web/silk-engine";
 import { describe, expect, it } from "vitest";
 import vanilla from "../../../src/changelog/default.js";
 
 describe("src/changelog/default", () => {
-	it("is silk-effects' vanilla changelog re-export", () => {
+	it("is silk-engine's vanilla changelog re-export", () => {
 		expect(vanilla).toBe(Changesets.vanillaChangelogFunctions);
 	});
 
@@ -33,7 +33,7 @@ describe("src/changelog/default", () => {
 		expect(line).toContain("Fix a thing");
 	});
 
-	// The point of the swap: the action depends on silk-effects for this, not on
+	// The point of the swap: the action depends on silk-engine for this, not on
 	// `@changesets/changelog-git` directly. Identity alone cannot see the
 	// difference — both spellings resolve to the same object — so assert the
 	// import edge in the source text.
@@ -43,6 +43,6 @@ describe("src/changelog/default", () => {
 		// it is explaining. Only real import edges should count.
 		const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
 		expect(code).not.toContain("@changesets/changelog-git");
-		expect(code).toContain("@savvy-web/silk-effects");
+		expect(code).toContain("@savvy-web/silk-engine");
 	});
 });

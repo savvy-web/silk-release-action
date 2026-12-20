@@ -23,7 +23,7 @@ import {
 	WorkspaceSnapshots,
 	WorkspaceStateSnapshot,
 } from "@effected/workspaces";
-import { SilkPublishability } from "@savvy-web/silk-effects";
+import { SilkPublishability } from "@savvy-web/silk-engine";
 import { Effect, Layer, Logger, Option, Redacted } from "effect";
 import { ChangesetConfig } from "../../../src/release/changeset-config.js";
 import { runValidation } from "../../../src/release/validation.js";

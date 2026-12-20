@@ -2,7 +2,7 @@
  * Contract smoke test for the release-PR description.
  *
  * @remarks
- * The implementation moved to `@savvy-web/silk-effects` `PrBody` (issue #209);
+ * The implementation moved to `@savvy-web/silk-engine` `PrBody` (issue #209);
  * its exhaustive suite moved with it. What stays here is the narrow set of
  * properties **this repo's call sites depend on** — `create-release-branch.ts`
  * and `update-release-branch.ts` — so a surprising upstream change is caught
@@ -19,7 +19,7 @@
  * documentation, and is the reason the bare-line rule is asserted at all.
  */
 
-import { PrBody } from "@savvy-web/silk-effects";
+import { PrBody } from "@savvy-web/silk-engine";
 import { describe, expect, it } from "vitest";
 
 const { ManagedPrBody, Markers } = PrBody;

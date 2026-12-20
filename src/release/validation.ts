@@ -20,7 +20,7 @@ import type { Component, SbomMetadataOptions } from "@effected/sbom";
 import { Contact, NtiaReport, Sbom, SbomMetadata, SbomMetadataSource, Supplier } from "@effected/sbom";
 import type { PublishTarget, WorkspacePackage } from "@effected/workspaces";
 import { WorkspaceDiscovery, WorkspaceSnapshots } from "@effected/workspaces";
-import { SilkPublishability } from "@savvy-web/silk-effects";
+import { SilkPublishability } from "@savvy-web/silk-engine";
 import { Clock, Effect } from "effect";
 import type { SBOMMetadataConfig } from "../types/sbom-config.js";
 import { countChangesetsPerPackage } from "../utils/count-changesets.js";

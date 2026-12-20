@@ -17,11 +17,11 @@ sources:
     resource: ../../src/changelog/default.ts
 generated:
   by: okfit/claude-code
-  at: 2026-11-10T18:07:09Z
+  at: 2026-12-20T04:27:27Z
 status: draft
 x-okfit-integrity:
   generated:
-    body: 5aed4ab07cf6d288
+    body: 7dca7b89e5daa02d
 ---
 
 # Changelog module map
@@ -30,26 +30,27 @@ x-okfit-integrity:
 `Record<string, string>` mapping a changeset config's `changelog` module id
 onto the absolute path of an action-shipped ESM bundle. Phase 1 (branch
 management) runs zero-install: it versions in-process through the bundled
-silk-effects `ReleasePlanner`, and this map is what lets that engine resolve
+silk-engine `ReleasePlanner`, and this map is what lets that engine resolve
 a changelog generator without the consumer's own `node_modules` being
 present.[^native-version]
 
 ## The id → bundle map
 
-Four known ids resolve to two bundles:
+Five known ids resolve to two bundles:
 
 | Consumer's `changelog` id | Bundle |
 | --- | --- |
 | `@savvy-web/changelog` | `dist/changelog-silk.js` |
+| `@savvy-web/silk/changelog` (the id silk 6 writes) | `dist/changelog-silk.js` |
 | `@savvy-web/silk/changesets/changelog` | `dist/changelog-silk.js` |
 | `@savvy-web/changesets/changelog` | `dist/changelog-silk.js` |
 | `@changesets/cli/changelog` | `dist/changelog-default.js` |
 
 `dist/changelog-silk.js` is built from `../../src/changelog/silk.ts`, which
-re-exports silk-effects' `Changesets.changelogFunctions`.
+re-exports silk-engine's `Changesets.changelogFunctions`.
 `dist/changelog-default.js` is built from `../../src/changelog/default.ts`,
-which re-exports silk-effects' `Changesets.vanillaChangelogFunctions` (a
-re-export of `@changesets/changelog-git`, kept behind the same silk-effects
+which re-exports silk-engine's `Changesets.vanillaChangelogFunctions` (a
+re-export of `@changesets/changelog-git`, kept behind the same silk-engine
 vendor surface as the silk generator rather than a second direct
 dependency). Both source paths resolve at runtime relative to
 `dirname(fileURLToPath(import.meta.url))` — `HERE` — which is `dist/` once

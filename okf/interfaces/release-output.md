@@ -14,10 +14,10 @@ sources:
     resource: ../../schemas/6.0/output.json
 generated:
   by: okfit/claude-code
-  at: 2026-11-06T01:10:37Z
+  at: 2026-12-20T04:27:27Z
 x-okfit-integrity:
   generated:
-    body: 4c3a321fccef4c06
+    body: 5ddc8dd7eb081a67
 ---
 
 # The `result` output document
@@ -222,11 +222,14 @@ Each `PublishedPackage` also says how it was published:[^release-output-ts]
   GitHub Packages) or never present, `trusted-publishing` when it was passed
   through, `workload-oidc` when a pnpr `_pnprWorkload` registry was published
   with a `pnpr_workload_<jwt>` credential the action minted from the job's
-  OIDC token and wrote as the npmrc's only token for it (`credential` is then
-  `custom-registries`, and there is never a fallback). `observed` is what npm
-  did, read from its own log on positive evidence: `oidc-exchange`,
-  `configured-credential`, or `unknown` when npm printed no marker, and null
-  when no upload landed. A `trusted-publishing` upload with
+  OIDC token (`credential` is then `custom-registries`, and there is never a
+  fallback). `observed` is what npm did, read from its own log on positive
+  evidence: `oidc-exchange`, `configured-credential`, or `unknown` when npm
+  printed no marker, and null when no upload landed. It is also null for a
+  signed publish: a `_pnprWorkload` target that declares provenance is
+  uploaded by a pinned pnpm, which reports no auth path, so `method` is still
+  `workload-oidc` and `observed` carries nothing (see [Sign uploads to a pnpr
+  workload registry through a pinned pnpm](../decisions/provenance-publish-client.md)). A `trusted-publishing` upload with
   `configured-credential` used the npmrc token.
   `credential` names the input that supplied the npmrc token
   (`github-token`, `npm-token`, `custom-registries`, or `registry-env` for the
@@ -235,9 +238,14 @@ Each `PublishedPackage` also says how it was published:[^release-output-ts]
   off; `from` is how that first attempt was set up. The method enum may
   grow further, so treat an unknown value as opaque.
 - `attestations.provenanceUrl` is the **action's** SLSA provenance, a GitHub
-  artifact attestation shared by every registry its build published to; npm's
-  own Sigstore provenance is the separate `attestations.npmProvenanceUrl`,
-  set only for an upload to the public npm registry with provenance on.
+  artifact attestation shared by every registry its build published to. The
+  provenance the upload itself signed is the separate
+  `attestations.npmProvenanceUrl`: the Sigstore entry npm prints for the
+  public npm registry with provenance on, or the URL pnpm prints for a
+  `_pnprWorkload` registry that declares provenance. The field keeps its name.
+  It is null for every other registry and when nothing
+  was uploaded, and also when the client printed no URL, so a null does not
+  mean the upload is unsigned.
   `attestations.githubAttestationUrl` is always null — both GitHub
   attestations already have their own fields — and stays only so existing
   readers do not break.

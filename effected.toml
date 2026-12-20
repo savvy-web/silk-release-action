@@ -18,6 +18,14 @@ minify = true
 # Each is replaced with a stub that throws if it is ever loaded.
 ignore = ["supports-color", "kerberos"]
 
+# A warning does not fail the CI build. iconv-lite's code page tables, which
+# @sigstore/sign brings in, hold raw control characters, so every build warns
+# BUNDLE_CONTROL_BYTES, and no bundler option escapes them. The v5
+# bundles have always held them, and git still diffs dist/ as text. Errors
+# still fail the build. Remove this table when the warning can be allowed on its own.
+[action.validation]
+strict = false
+
 # Deliberately off: this repo does not run act locally. See
 # okf/decisions/no-local-composite-action.md.
 [action.persistLocal]

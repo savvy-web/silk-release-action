@@ -9,7 +9,7 @@ tags:
   - dx
 generated:
   by: okfit/claude-code
-  at: 2026-09-15T16:08:54Z
+  at: 2026-12-20T04:27:27Z
 sources:
   - id: vitest-config
     resource: ../../vitest.config.ts
@@ -25,7 +25,7 @@ sources:
     resource: ../../scripts/check-test-collection.mjs
 x-okfit-integrity:
   generated:
-    body: 01aa163efb9bed99
+    body: f0e03bfd0e9b1d91
 ---
 
 # Test Harness
@@ -168,7 +168,7 @@ directly — see below).
 | `__test__/native-version.test.ts` | `src/utils/native-version.ts` | Phase 1 |
 | `__test__/format-workspace.test.ts` | `src/utils/format-workspace.ts` | Phase 1 |
 | `__test__/porcelain-changes.test.ts` | `src/utils/porcelain-changes.ts` | Phase 1 |
-| `__test__/pr-body.test.ts` | `PrBody.ManagedPrBody` (silk-effects) — a contract smoke test, not a reimplementation of the upstream suite | Phase 1 |
+| `__test__/pr-body.test.ts` | `PrBody.ManagedPrBody` (silk-engine) — a contract smoke test, not a reimplementation of the upstream suite | Phase 1 |
 | `__test__/release-pr-title.test.ts` | `src/utils/release-summary-helpers.ts` | Phase 1 |
 | `__test__/release-plan.test.ts` | `src/utils/release-plan.ts` | Phase 1 |
 | `__test__/publish-release-plan.test.ts` | `src/steps/publish-release-plan.ts` | Phase 1 |
@@ -211,7 +211,7 @@ directly — see below).
 | `__test__/unit/utilities/count-changesets.test.ts` | `src/utils/count-changesets.ts` | Infra |
 | `__test__/unit/utilities/npm-cache.test.ts` | `src/utils/npm-cache.ts` | Infra |
 | `__test__/unit/changelog/default.test.ts` | `src/changelog/default.ts` | Infra |
-| `__test__/integration/publishability.int.test.ts` | `SilkPublishability` (silk-effects), backed by real minimal workspace fixtures under `__test__/integration/fixtures/` | Integration |
+| `__test__/integration/publishability.int.test.ts` | `SilkPublishability` (silk-engine), backed by real minimal workspace fixtures under `__test__/integration/fixtures/` | Integration |
 
 ## Coverage gaps
 

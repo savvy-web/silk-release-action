@@ -1,7 +1,7 @@
 ---
 type: Decision
-title: Version natively via the bundled silk-effects ReleasePlanner
-description: Phase 1 versions in-process through the bundled silk-effects ReleasePlanner instead of shelling out to a consumer ci:version script, making Phase 1 zero-install.
+title: Version natively via the bundled silk-engine ReleasePlanner
+description: Phase 1 versions in-process through the bundled silk-engine ReleasePlanner instead of shelling out to a consumer ci:version script, making Phase 1 zero-install.
 status: stable
 tags:
   - release
@@ -18,10 +18,10 @@ sources:
     resource: ../../effected.toml
 generated:
   by: okfit/claude-code
-  at: 2026-12-04T00:35:04Z
+  at: 2026-12-20T04:27:27Z
 x-okfit-integrity:
   generated:
-    body: 5a5fab254a05227e
+    body: 2ff255512625dee8
   verified:
     by: human:spencer
     at: 2026-11-25T23:14:26Z
@@ -33,7 +33,7 @@ verified:
     at: 2026-11-25T23:14:26Z
 ---
 
-# Version natively via the bundled silk-effects ReleasePlanner
+# Version natively via the bundled silk-engine ReleasePlanner
 
 ## Context
 
@@ -45,7 +45,7 @@ to do, so the version step could drift between repositories.
 
 ## Decision
 
-Phase 1 versions in-process via the bundled silk-effects
+Phase 1 versions in-process via the bundled silk-engine
 `Changesets.ReleasePlanner`, the same engine `savvy changeset version`
 runs, driven by `runNativeVersion(cwd)`[^native-version]. There is no
 consumer `ci:version` script invocation, no `version-command` input, and
@@ -62,8 +62,9 @@ matching the savvy CLI's own gate.
 
 **Changelog id map.** The consumer's changeset config names a changelog
 generator by module id. `CHANGELOG_MODULES` maps the known ids
-(`@savvy-web/changelog`, `@savvy-web/silk/changesets/changelog`, and
-`@savvy-web/changesets/changelog`, all onto the silk-effects
+(`@savvy-web/changelog`, `@savvy-web/silk/changelog` (the id silk 6
+writes), `@savvy-web/silk/changesets/changelog`, and
+`@savvy-web/changesets/changelog`, all onto the silk-engine
 `changelogFunctions` bundle; `@changesets/cli/changelog` onto the
 `@changesets/changelog-git` bundle) onto action-shipped ESM bundles
 rather than packages a consumer would otherwise have to install. An
@@ -78,10 +79,10 @@ is needed to keep that runtime load working. See
 [Changelog module map](../models/changelog-module-map.md).
 
 **Token scoping.** The changelog engine reads no environment since
-silk-effects 12: its host must hand it a `ChangelogInfo` source, or every
+silk-effects 12 (its successor silk-engine keeps this): its host must hand it a `ChangelogInfo` source, or every
 line silently loses its pull request link and author credit (5.12.0 through
 5.12.8 shipped exactly that, savvy-web/systems#947). The silk worker
-(`src/changelog/silk.ts`) is that host. It calls silk-effects'
+(`src/changelog/silk.ts`) is that host. It calls silk-engine's
 `Changesets.changelogInfoFromEnv` over `process.env` when the engine first
 builds its client, never at module load, and renders unattributed lines
 without a request when no token is set. So `runNativeVersion` calls `GitHubToken.read()` itself and
@@ -102,7 +103,7 @@ to the same `cwd` the apply itself operates on), pauses one second, and
 retries exactly once via a fresh invocation thunk rather than replaying
 the first attempt's already-settled Effect.
 
-**Format-preserving `versionFiles` writes.** The bundled silk-effects
+**Format-preserving `versionFiles` writes.** The bundled silk-engine
 engine applies changesets `versionFiles` bumps as in-place jsonc edits
 rather than a `JSON.parse`/`JSON.stringify` round trip, so a version bump
 produces a one-line diff with inline arrays, indentation, and JSONC

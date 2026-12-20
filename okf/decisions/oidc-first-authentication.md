@@ -17,10 +17,10 @@ sources:
     resource: ../../src/release/validation.ts
 generated:
   by: okfit/claude-code
-  at: 2026-11-01T19:04:19Z
+  at: 2026-12-20T04:27:27Z
 x-okfit-integrity:
   generated:
-    body: 9043ddcb315e1214
+    body: 1ba8974d9744d6c2
 ---
 
 # OIDC-first publishing, with token auth as bootstrap and fallback
@@ -71,8 +71,13 @@ the exchange attempt.
   action ([#534](https://github.com/savvy-web/silk-release-action/issues/534)).
   `setupAuth` writes it as the publish-only `workload` credential arm — a
   type no registry read accepts — as the npmrc's only token for that
-  registry, and it is published with `tokenAuth: true`.[^publish] The auth record
-  is `workload-oidc (custom-registries)`. pnpr accepts the credential only
+  registry, and it is published with `tokenAuth: true`.[^publish] A target
+  that declares `provenance: true` takes another route: a pinned pnpm signs
+  the upload, `setupAuth` is not called, and the credential goes to a
+  private npmrc of the kit's own (see [Sign uploads to a pnpr workload
+  registry through a pinned pnpm](provenance-publish-client.md)). The auth
+  record is `workload-oidc (custom-registries)` on both routes; on the signed
+  one `observed` is null, because pnpm reports no auth path. pnpr accepts the credential only
   for `PUT /npm/~<registry>/<package>`, so it never authenticates a read:
   the integrity probe, the snapshot never-published probe and post-publish
   confirmation all use the `_authToken` paired on the same URL, a read-only
@@ -82,11 +87,12 @@ the exchange attempt.
   reports the same misconfiguration from configuration alone, minting
   nothing.[^validation] A mint failure (no `permissions: id-token: write`)
   fails only that target and names the permission; there is no fallback to
-  the reader token, which pnpr refuses on a PUT anyway. The target declares
+  the reader token, which pnpr refuses on a PUT anyway. A signed publish that
+  fails fails the target with no unsigned retry. The target declares
   the `/npm/~savvy/` URL itself; the action maps nothing.
 
-  **The one read the action does not control.** Before its PUT, `npm
-  publish` fetches the packument itself, using the npmrc token, so the
+  **The one read the action does not control.** On the npm route, before its
+  PUT, `npm publish` fetches the packument itself, using the npmrc token, so the
   workload credential does go out on one `GET` to pnpr. pnpr refuses it, and
   npm 12 catches every error from that fetch and carries on. All that's lost
   is npm's own "cannot publish over" and "cannot implicitly tag latest"
@@ -94,7 +100,8 @@ the exchange attempt.
   cover both. Only `--force` would skip the fetch, and it drops more than
   that check, so the refused `GET` is accepted.
 
-  **No npm retries.** A workload publish runs npm with `--fetch-retries=0`.
+  **No npm retries.** A workload publish through npm runs it with
+  `--fetch-retries=0`.
   npm's defaults retry a 5xx twice, with a 10s and then a 60s backoff, on
   both that `GET` and the PUT: about 140s per target, which read as a hung
   run when pnpr answered "OIDC provider unavailable" (silk-integration run
@@ -150,7 +157,9 @@ fallback. GitHub Packages requires `secrets.GITHUB_TOKEN` unconditionally,
 which this decision's failure message states explicitly rather than
 leaving a reader to infer it from a 403.
 
-See also [Pin npm to the 11.x line](pin-npm-11.md) for why the dlx-fetched
+See also [Sign uploads to a pnpr workload registry through a pinned
+pnpm](provenance-publish-client.md) for why provenance on a workload
+registry does not go through npm, and [Pin npm to the 11.x line](pin-npm-11.md) for why the dlx-fetched
 npm the OIDC exchange runs through is pinned rather than left on `latest`.
 
 [^publish]: ../../src/release/publish.ts

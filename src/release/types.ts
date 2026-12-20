@@ -11,7 +11,7 @@
  */
 
 import type { PublishAuthPath } from "@effected/npm";
-import type { ReleaseChannel } from "@savvy-web/silk-effects";
+import type { ReleaseChannel } from "@savvy-web/silk-engine";
 import type { AlreadyPublishedReason, ResolvedTarget } from "../types/publish-config.js";
 import type { ReleaseKind } from "../utils/release-kind.js";
 
@@ -70,7 +70,8 @@ export interface PublishAuth {
 	 * What npm reports it authenticated the landed upload with, or `null` when no
 	 * upload landed. `method` is what the action offered; this is what npm did, so
 	 * `"trusted-publishing"` with `"configured-credential"` means npm declined the
-	 * exchange and used the npmrc token.
+	 * exchange and used the npmrc token. Also `null` for a signed publish, which
+	 * runs through pnpm and reports no path.
 	 */
 	readonly observed: PublishAuthPath | null;
 }
@@ -128,12 +129,13 @@ export interface TargetPublishResult {
 		| undefined;
 	attestationUrl?: string | undefined;
 	/**
-	 * npm's native trusted-publishing provenance URL — the Sigstore
-	 * transparency-log entry npm itself emits when the tarball publishes to the
-	 * npm public registry with `--provenance`. Distinct from
-	 * {@link attestationUrl} (the action's own SLSA provenance attestation):
-	 * GitHub Packages targets carry only the latter, npm targets carry both.
-	 * Absent for non-npm registries and provenance-disabled publishes.
+	 * The URL of the provenance signed by the publish itself — the Sigstore
+	 * transparency-log entry npm prints for the npm public registry, or pnpm for
+	 * a pnpr workload registry. Distinct from {@link attestationUrl} (the
+	 * action's own SLSA provenance attestation): GitHub Packages targets carry
+	 * only the latter. Absent for every other registry, for provenance-disabled
+	 * publishes, and when the client printed no URL, which does not mean the
+	 * upload is unsigned.
 	 */
 	npmProvenanceUrl?: string | undefined;
 	error?: string | undefined;

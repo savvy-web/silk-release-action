@@ -14,14 +14,14 @@ sources:
     resource: ../../src/steps/publish-release-plan.ts
   - id: pr-body-test-ts
     resource: ../../__test__/pr-body.test.ts
-  - id: silk-effects-prbody
-    resource: "npm:@savvy-web/silk-effects#PrBody"
+  - id: silk-engine-prbody
+    resource: "npm:@savvy-web/silk-engine#PrBody"
 generated:
   by: okfit/claude-code
-  at: 2026-09-13T19:54:03Z
+  at: 2026-12-20T04:27:27Z
 x-okfit-integrity:
   generated:
-    body: c5913a62f8abc5ea
+    body: b36a91189aabb75a
 ---
 
 # Release PR surfaces
@@ -35,10 +35,10 @@ contracts.
 ## The PR description's managed region
 
 The release PR description's managed slice is **owned upstream, not in this
-repository**: `PrBody` in `@savvy-web/silk-effects` owns the
+repository**: `PrBody` in `@savvy-web/silk-engine` owns the
 marker-delimited region and its two nested regions, and this repository
 consumes `PrBody.ManagedPrBody`, `PrBody.Markers`, and
-`PrBody.LinkedIssueRef` rather than reimplementing any of it.[^silk-effects-prbody]
+`PrBody.LinkedIssueRef` rather than reimplementing any of it.[^silk-engine-prbody]
 `__test__/pr-body.test.ts` is a contract smoke test over the properties this
 repository's two call sites (`src/utils/create-release-branch.ts`,
 `src/utils/update-release-branch.ts`) depend on — not a reimplementation of
@@ -156,4 +156,4 @@ explicitly next to its own `never` error channel.[^publish-release-plan-ts]
 [^write-sections-ts]: `../../src/utils/write-sections.ts`
 [^publish-release-plan-ts]: `../../src/steps/publish-release-plan.ts`
 [^pr-body-test-ts]: `../../__test__/pr-body.test.ts`
-[^silk-effects-prbody]: `npm:@savvy-web/silk-effects#PrBody`
+[^silk-engine-prbody]: `npm:@savvy-web/silk-engine#PrBody`

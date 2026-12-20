@@ -37,7 +37,7 @@ TypeScript-based GitHub Action for automated release management with changesets.
 
 **Three-phase workflow:**
 
-1. **Phase 1 (Branch Management)** - Push to `main` triggers changeset detection, creates/updates `changeset-release/main` branch and release PR. Versioning runs in-process (zero-install) via the bundled silk-effects `ReleasePlanner` — no consumer `ci:version` script, no `version-command` input
+1. **Phase 1 (Branch Management)** - Push to `main` triggers changeset detection, creates/updates `changeset-release/main` branch and release PR. Versioning runs in-process (zero-install) via the bundled silk-engine `ReleasePlanner` — no consumer `ci:version` script, no `version-command` input
 2. **Phase 2 (Validation)** - Push to release branch triggers build validation, publish dry-runs, release notes preview, and sticky comment updates
 3. **Phase 3 (Publishing)** - Merge of release PR triggers multi-registry publishing, GitHub releases, and SBOM/attestation generation
 
@@ -73,7 +73,7 @@ For full architecture, module dependency graph, and per-module documentation: `o
 | **JSR** | OIDC | Trusted publishing, no token needed |
 | **GitHub Packages** | `github-token` input | **Required.** Pass `secrets.GITHUB_TOKEN` with `permissions: packages: write` |
 | **Custom registries** | `custom-registries` input | Format: `https://registry.example.com/_authToken=<TOKEN>` |
-| **pnpr (workload OIDC)** | `custom-registries` `_pnprWorkload` line | `pnpr_workload_<OIDC token>` minted per target right before the PUT (audience `https://registry.savvyweb.systems`, needs `id-token: write`); the paired `_authToken=<release-reader>` on the same `/npm/~savvy/` URL does every read. Auth record `workload-oidc (custom-registries)` |
+| **pnpr (workload OIDC)** | `custom-registries` `_pnprWorkload` line | `pnpr_workload_<OIDC token>` minted per target right before the PUT (audience `https://registry.savvyweb.systems`, needs `id-token: write`); the paired `_authToken=<release-reader>` on the same `/npm/~savvy/` URL does every read. Auth record `workload-oidc (custom-registries)`. With `provenance: true` a pinned pnpm signs the upload and a signing failure fails the target, never retried unsigned: `okf/decisions/provenance-publish-client.md` |
 
 **Never drop `github-token`.** A GitHub App installation token — including the one this action provisions — cannot access GitHub Packages at all; the sole exception is the default Actions token, which is what `github-token` carries. Omit the input and every Packages publish fails. `custom-registries` is not a substitute. `pre.ts` persists it to `GithubPackagesTokenState` and masks it.
 

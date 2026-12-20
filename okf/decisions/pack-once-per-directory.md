@@ -11,10 +11,10 @@ sources:
     resource: ../../src/release/publish.ts
 generated:
   by: okfit/claude-code
-  at: 2026-09-13T19:54:03Z
+  at: 2026-12-20T04:27:27Z
 x-okfit-integrity:
   generated:
-    body: 6b7de5c0724397ba
+    body: '3050163664548793'
 ---
 
 # Pack the tarball once per build directory, not once per target
@@ -49,7 +49,7 @@ probe-then-decide:
    four identical 403 integrity-probe lines across the group's targets that
    read like a packages-permissions problem rather than a missing input.
 3. **Auth setup** — `PackagePublish.setupAuth` (taking a `Redacted<string>`)
-   writes the token to the npmrc before the probe. The probe itself is now
+   writes the token to the npmrc before the probe (a pnpr workload target that declares provenance skips this: its signed publish keeps its own npmrc). The probe itself is now
    an HTTP read carrying its own token and no longer needs the npmrc; the
    auth-before-probe ordering is kept anyway rather than reordering a
    publish pipeline's authentication sequence for tidiness.

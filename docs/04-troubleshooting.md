@@ -41,7 +41,7 @@ After the first publish, configure OIDC trusted publishing on npmjs.com (Setting
 
 ### Phase 1 fails with an unsupported changelog id
 
-Phase 1 generates CHANGELOG entries with changelog modules bundled into the action, so the `changelog` id in `.changeset/config.json` must be one it recognizes: `@savvy-web/changelog`, `@savvy-web/silk/changesets/changelog`, `@savvy-web/changesets/changelog` or `@changesets/cli/changelog`. Any other id fails the phase with an error naming the supported ids. Point the `changelog` field at a supported id:
+Phase 1 generates CHANGELOG entries with changelog modules bundled into the action, so the `changelog` id in `.changeset/config.json` must be one it recognizes: `@savvy-web/silk/changelog`, `@savvy-web/changelog`, `@savvy-web/silk/changesets/changelog`, `@savvy-web/changesets/changelog` or `@changesets/cli/changelog`. Any other id fails the phase with an error naming the supported ids. Point the `changelog` field at a supported id:
 
 ```json
 {

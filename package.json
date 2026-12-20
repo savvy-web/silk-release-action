@@ -52,7 +52,7 @@
 		"@effected/semver": "catalog:effected",
 		"@effected/workspaces": "catalog:effected",
 		"@effected/yaml": "catalog:effected",
-		"@savvy-web/silk-effects": "catalog:silk",
+		"@savvy-web/silk-engine": "catalog:silk",
 		"effect": "catalog:effected"
 	},
 	"devDependencies": {

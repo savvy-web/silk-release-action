@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: Silk publishability rules invert the private flag and live upstream
-description: Silk-mode publishability is derived from publishConfig with the private flag as a last-resort default, inverting the @effected/workspaces vanilla default; the rules live in silk-effects and every phase resolves through one ignore-aware adaptive detector.
+description: Silk-mode publishability is derived from publishConfig with the private flag as a last-resort default, inverting the @effected/workspaces vanilla default; the rules live in silk-engine and every phase resolves through one ignore-aware adaptive detector.
 status: draft
 tags:
   - release
@@ -17,10 +17,10 @@ sources:
     resource: ../../__test__/integration/publishability.int.test.ts
 generated:
   by: okfit/claude-code
-  at: 2026-09-13T19:54:03Z
+  at: 2026-12-20T04:27:27Z
 x-okfit-integrity:
   generated:
-    body: 19491e76b3b4cae4
+    body: 3923f080ecff2188
 ---
 
 # Silk publishability rules invert the private flag and live upstream
@@ -41,9 +41,9 @@ wrong question for a silk repo.
 
 ## Decision
 
-The silk publishability rules live upstream, in `@savvy-web/silk-effects`
+The silk publishability rules live upstream, in `@savvy-web/silk-engine`
 as `SilkPublishability`, not in this repository — the local
-`src/release/publishability.ts` was retired when silk-effects 5.2 landed
+`src/release/publishability.ts` was retired when silk-effects 5.2 (since succeeded by silk-engine) landed
 service-owned layer statics. `src/release/layers.ts` composes the
 ignore-aware adaptive layer over this repo's own `ChangesetConfigLive`:[^layers-module]
 
@@ -76,7 +76,7 @@ path — Phase 1's `listPublishablePackages`/`isMonorepoForTagging`, Phase
 `runPublishTargets` via `PublishabilityDetector` — resolves through this
 one layer, so ignored packages never appear even as version-only rows.
 
-`ChangesetConfig.mode` is itself decoded by the bundled silk-effects
+`ChangesetConfig.mode` is itself decoded by the bundled silk-engine
 `ChangesetConfigReader` from the changelog id declared in the consumer's
 `.changeset/config.json`.[^changeset-config-module] This makes the
 bundled reader's silk-marker id set load bearing: an id the reader does not
@@ -125,7 +125,7 @@ rule is encoded. Changeset-ignored packages are invisible to every phase,
 not merely excluded from publishing, so they never generate a version-only
 row a maintainer might mistake for an intended release. The
 `ChangesetConfigReader`'s silk-marker id set becomes a repository-wide
-dependency: bumping silk-effects without checking that set against a
+dependency: bumping silk-engine without checking that set against a
 consumer's changelog id can silently flip a whole workspace to vanilla
 rules.
 

@@ -17,10 +17,10 @@ sources:
     resource: https://github.com/savvy-web/silk-release-action/issues/424
 generated:
   by: okfit/claude-code
-  at: 2026-09-19T21:14:04Z
+  at: 2026-12-20T04:27:27Z
 x-okfit-integrity:
   generated:
-    body: 1b3ffeecaf4128f4
+    body: f473af85cdef8d6e
 ---
 
 # Pin the npm publish CLI to 12.x via the package manager's dlx launcher
@@ -53,7 +53,10 @@ output") while npm 11.19.1 passes; on 0.14.2 both pass[^issue-424].
 manager's dlx launcher pinned to the `npm@12` **major line**: never the
 runner's bundled npm (a dlx executor with no launcher fails typed rather
 than degrading), and never `latest`. The kit is `@effected/npm` ≥ 0.14.2
-(via `@effected/pnpm-plugin-effect` ≥ 0.8.15).
+(via `@effected/pnpm-plugin-effect` ≥ 0.8.15). The one upload that does
+not run through this executor is a signed publish to a pnpr workload
+registry, which runs a pinned pnpm instead (see [Sign uploads to a pnpr
+workload registry through a pinned pnpm](provenance-publish-client.md)).
 
 The pin and the kit's `pack --json` parser are versioned independently
 and only meet at runtime, so the pair is proven against the kit's real

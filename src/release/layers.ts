@@ -3,11 +3,11 @@
 // Composes workspace discovery / topological sorting from `@effected/workspaces`
 // with the silk `ChangesetConfig` service, the adaptive
 // `PublishabilityDetector` override (silk rules in silk mode, library defaults
-// in vanilla mode, no-op in none mode), and the silk-effects native
+// in vanilla mode, no-op in none mode), and the silk-engine native
 // versioning services (`Changesets.ReleasePlanner` / `Changesets.ConfigInspector`).
 
 import { Workspaces } from "@effected/workspaces";
-import { ChangesetConfigReader, Changesets, SilkPublishability } from "@savvy-web/silk-effects";
+import { ChangesetConfigReader, Changesets, SilkPublishability } from "@savvy-web/silk-engine";
 import { Layer } from "effect";
 import { ChangesetConfigLive } from "./changeset-config.js";
 
@@ -56,7 +56,7 @@ const WorkspacesLive = Workspaces.layerWithGit();
 const LocalExecLive = Workspaces.localExecLayer().pipe(Layer.provide(WorkspacesLive));
 
 /**
- * Native-versioning layer: silk-effects ReleasePlanner + ConfigInspector,
+ * Native-versioning layer: silk-engine ReleasePlanner + ConfigInspector,
  * self-contained above WorkspaceDiscovery/FileSystem (the platform
  * FileSystem/Path layers are provided in main.ts).
  */
