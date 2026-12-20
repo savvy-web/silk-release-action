@@ -22,4 +22,4 @@ A target on a pnpr workload registry (a `_pnprWorkload` line in `custom-registri
 | Dependency | Type | Action | From | To |
 | :--- | :--- | :--- | :--- | :--- |
 | @savvy-web/silk-effects | dependency | removed | 15.0.4 | — |
-| @savvy-web/silk-engine | dependency | added | — | 6.0.1 |
+| @savvy-web/silk-engine | dependency | added | — | 6.0.2 |
