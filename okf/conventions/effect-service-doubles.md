@@ -20,11 +20,11 @@ sources:
     resource: ../../__test__/load-release-config.test.ts
 generated:
   by: okfit/claude-code
-  at: 2026-09-13T19:54:03Z
+  at: 2026-12-20T04:27:27Z
 status: draft
 x-okfit-integrity:
   generated:
-    body: 870f6a6871ffe71b
+    body: 6c764e97a727c7cd
 ---
 
 # Double Effect services with layers, never with mocks
@@ -39,7 +39,7 @@ case — `Repo`, `WorkspaceDiscovery`, `ChangesetConfig`,
 `Changesets.ConfigInspector` are the services most often doubled this
 way — or with one of the kit's `*.makeTest` statics
 (`ActionEnvironment.makeTest`, `ActionOutputs.makeTest`,
-`SigstoreSigner.makeTest`, and silk-effects'
+`SigstoreSigner.makeTest`, and silk-engine's
 `Changesets.makeReleasePlannerTest` / `makeConfigInspectorTest`) when one
 exists.[^effect-service-doubles] Stub every member the test does not
 exercise with `Effect.die(...)` rather than a plausible return value, so

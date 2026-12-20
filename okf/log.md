@@ -1,5 +1,27 @@
 # Log
 
+## 2026-12-20
+
+* Updated Action inputs and outputs
+* Updated An explicit-only snapshot phase, never a publish-phase flag
+* Updated An unrecognized changelog id silently degrades publishability to vanilla rules
+* Updated Changelog module map
+* Updated Double Effect services with layers, never with mocks
+* Updated OIDC-first publishing, with token auth as bootstrap and fallback
+* Updated Pack the tarball once per build directory, not once per target
+* Updated Pin the npm publish CLI to 12.x via the package manager's dlx launcher
+* Updated Release PR surfaces
+* Updated Remove skip-token-revoke, pr-title-prefix, version-command, and the dead build-command read
+* Added Sign uploads to a pnpr workload registry through a pinned pnpm, not npm
+* Updated Silk publishability rules invert the private flag and live upstream
+* Updated Test Harness
+* Updated Test an upstreamed implementation with a contract smoke test
+* Updated The `result` output document
+* Updated The shared release workflow
+* Updated Version natively via the bundled silk-engine ReleasePlanner
+* Updated release-action
+* Updated silk-release-action
+
 ## 2026-12-04
 
 * Updated Version natively via the bundled silk-effects ReleasePlanner

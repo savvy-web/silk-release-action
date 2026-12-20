@@ -16,10 +16,10 @@ sources:
     resource: ../../src/utils/custom-registries.ts
 generated:
   by: okfit/claude-code
-  at: 2026-10-23T17:46:00Z
+  at: 2026-12-20T04:27:27Z
 x-okfit-integrity:
   generated:
-    body: bd1c460896740843
+    body: 00a2f687037fac9b
 ---
 
 # Action inputs and outputs
@@ -80,7 +80,7 @@ a snapshot run only by setting the input directly. See
 | JSR | OIDC | Trusted publishing, no token needed. |
 | GitHub Packages | `github-token` input | **Required.** Pass `secrets.GITHUB_TOKEN` with workflow permissions `packages: write`. |
 | Custom registries | `custom-registries` input | One `<url>/_authToken=<token>` line per registry. |
-| pnpr (workload OIDC) | `custom-registries` `_pnprWorkload` line | A `pnpr_workload_<jwt>` credential minted per target from the job's OIDC token (needs `id-token: write`); the paired `_authToken` reader does every read. |
+| pnpr (workload OIDC) | `custom-registries` `_pnprWorkload` line | A `pnpr_workload_<jwt>` credential minted per target from the job's OIDC token (needs `id-token: write`); the paired `_authToken` reader does every read. A target that declares `provenance: true` is signed and published through a pinned pnpm. |
 
 **Never drop `github-token`.** A GitHub App installation token — including the
 one this action provisions for itself — cannot access GitHub Packages at all;
@@ -115,7 +115,10 @@ https://registry.savvyweb.systems/npm/~savvy/_authToken=<release-reader>
 `_pnprWorkload=<audience>` carries no secret. It tells the action to mint
 `pnpr_workload_<jwt>` from the job's GitHub Actions OIDC token for that
 audience, once per target, immediately before the upload, and to write it
-as the npmrc's only token for the URL. The minted credential authenticates
+as the npmrc's only token for the URL. A target that declares
+`provenance: true` is instead signed and published through a pinned pnpm,
+which keeps the credential in a private npmrc of its own, and a failed
+signing fails the target with no unsigned retry. The minted credential authenticates
 the upload and nothing else, so with a workload line present the
 `_authToken` on the same URL is the **read** credential only: the integrity
 probe, the snapshot probe and post-publish confirmation use it.[^custom-registries-ts]
@@ -123,7 +126,7 @@ The job needs `permissions: id-token: write`. A workload line with no
 `_authToken` parses, then fails that target as `no-read-credential` before
 any read or upload, and Phase 2 reports it as a `Publish Validation` error.
 The run's auth record for such an upload is `workload-oidc`
-(`custom-registries`). The declared URL is used as-is everywhere — npmrc
+(`custom-registries`); its `observed` is null when pnpm signed it. The declared URL is used as-is everywhere — npmrc
 key, upload, probes, confirmation and output.
 
 Each token is masked in the workflow log. A plain `_authToken` is written to
