@@ -1,9 +1,9 @@
 autoInstallPeers: true
 configDependencies:
   "@effected/pnpm-plugin-effected": 0.31.2
-  "@okfit/pnpm-plugin-okfit": 0.1.9
-  "@savvy-web/pnpm-plugin-silk": 6.0.2
-  "@vitest-agent/pnpm-plugin-vitest-agent": 1.0.5
+  "@okfit/pnpm-plugin-okfit": 0.1.12
+  "@savvy-web/pnpm-plugin-silk": 6.0.3
+  "@vitest-agent/pnpm-plugin-vitest-agent": 1.0.9
 minimumReleaseAgeExclude:
   - "@effected/pnpm-plugin-effected"
   - "@savvy-web/pnpm-plugin-silk"
