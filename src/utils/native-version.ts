@@ -34,6 +34,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
  */
 export const CHANGELOG_MODULES: Readonly<Record<string, string>> = {
 	"@savvy-web/changelog": resolve(HERE, "changelog-silk.js"),
+	"@savvy-web/silk/changelog": resolve(HERE, "changelog-silk.js"),
 	"@savvy-web/silk/changesets/changelog": resolve(HERE, "changelog-silk.js"),
 	"@savvy-web/changesets/changelog": resolve(HERE, "changelog-silk.js"),
 	"@changesets/cli/changelog": resolve(HERE, "changelog-default.js"),

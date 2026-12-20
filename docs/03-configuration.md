@@ -72,6 +72,7 @@ Phase 1 generates CHANGELOG entries with a changelog module bundled into the act
 
 | Configured changelog id | Generator |
 | --- | --- |
+| `@savvy-web/silk/changelog` | Silk changelog format |
 | `@savvy-web/changelog` | Silk changelog format |
 | `@savvy-web/silk/changesets/changelog` | Silk changelog format |
 | `@savvy-web/changesets/changelog` | Silk changelog format |

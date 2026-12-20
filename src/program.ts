@@ -34,6 +34,7 @@ import { runPublishing } from "./steps/publishing.js";
 import { runSnapshot } from "./steps/snapshot.js";
 import { runValidation } from "./steps/validation.js";
 import { detectWorkflowPhase } from "./utils/detect-workflow-phase.js";
+import { logGitOutput } from "./utils/log-git-output.js";
 import { ensureNpmCacheEnv } from "./utils/npm-cache.js";
 
 /**
@@ -103,7 +104,7 @@ export const main = Effect.gen(function* () {
 
 	switch (phaseResult.phase) {
 		case "branch-management":
-			yield* branchManagement(inputs);
+			yield* logGitOutput(branchManagement(inputs));
 			return;
 		case "validation":
 			yield* runValidation(inputs);

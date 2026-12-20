@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 import vanilla from "../../../src/changelog/default.js";
 
 describe("src/changelog/default", () => {
-	it("is silk-engine' vanilla changelog re-export", () => {
+	it("is silk-engine's vanilla changelog re-export", () => {
 		expect(vanilla).toBe(Changesets.vanillaChangelogFunctions);
 	});
 

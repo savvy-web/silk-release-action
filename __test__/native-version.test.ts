@@ -117,13 +117,15 @@ const run = <A, E>(
 	Effect.runPromiseExit(effect.pipe(Effect.provide(outputs), Effect.provide(state), Effect.provide(Logger.layer([]))));
 
 describe("CHANGELOG_MODULES", () => {
-	it("maps all four known ids onto the two bundled modules", () => {
+	it("maps every known id onto the two bundled modules", () => {
 		expect(Object.keys(CHANGELOG_MODULES).sort()).toEqual([
 			"@changesets/cli/changelog",
 			"@savvy-web/changelog",
 			"@savvy-web/changesets/changelog",
+			"@savvy-web/silk/changelog",
 			"@savvy-web/silk/changesets/changelog",
 		]);
+		expect(CHANGELOG_MODULES["@savvy-web/silk/changelog"]).toMatch(/changelog-silk\.js$/);
 		expect(CHANGELOG_MODULES["@savvy-web/changelog"]).toMatch(/changelog-silk\.js$/);
 		expect(CHANGELOG_MODULES["@changesets/cli/changelog"]).toMatch(/changelog-default\.js$/);
 	});

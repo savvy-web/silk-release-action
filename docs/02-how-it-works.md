@@ -85,7 +85,7 @@ When the release PR is merged, the action detects the merge and publishes:
 
 1. Identifies which packages had version bumps by analyzing the PR diff
 2. Publishes each package to all configured registries using the appropriate authentication — OIDC for npm and JSR, the `github-token` input for GitHub Packages, and the `custom-registries` input's per-registry `_authToken` for custom registries
-3. Signs provenance: npm signs uploads to the public npm registry, and pnpm signs uploads to a keyless (`_pnprWorkload`) custom registry. The action also creates its own GitHub artifact attestation for each build
+3. Signs provenance: npm signs uploads to the public npm registry, and pnpm signs uploads to a keyless (`_pnprWorkload`) custom registry. The action also creates its own GitHub artifact attestation for each build that has a target with provenance on (not for a snapshot or a dry run)
 4. Determines the tag strategy — single tag for single-package repos, per-package tags for monorepos
 5. Creates GitHub releases with auto-generated release notes from CHANGELOGs
 6. Optionally generates SBOMs for published packages
@@ -96,7 +96,7 @@ When the release PR is merged, the action detects the merge and publishes:
 
 **Self-recovering publish chain:** if one registry fails partway through (for example, GitHub Packages succeeds but npm fails), the action aborts before creating the GitHub Release and fails the run, so the job status matches what happened. On the next run it detects which registries already received the exact same tarball and skips them (`skipped-identical (recovery)`), then continues with the registries that still need publishing.
 
-**Signed uploads to a keyless registry:** a target on a `_pnprWorkload` registry with `provenance: true` is published by a pinned pnpm, which signs the upload. If signing fails, that target fails and nothing is uploaded, because provenance cannot be added to a version later. Re-run the job to publish it. A custom registry with only an `_authToken` publishes without provenance, and the run warns about it.
+**Signed uploads to a keyless registry:** a target on a `_pnprWorkload` registry with `provenance: true` is published by a pinned pnpm, which signs the upload. A package whose `publishConfig` names a registry is refused, because pnpm would publish to that registry instead. If signing fails, that target fails and nothing is uploaded, because provenance cannot be added to a version later. Re-run the job to publish it. A custom registry with only an `_authToken` publishes without provenance, and the run warns about it.
 
 **Idempotent attestation:** if the run is retried after a partial failure, the action will not create duplicate attestations for packages that were already attested.
 

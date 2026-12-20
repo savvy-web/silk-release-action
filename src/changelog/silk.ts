@@ -1,8 +1,8 @@
 /**
  * Bundled silk changelog generator — the action-shipped module the changesets
  * engine `import()`s when Phase 1 versions natively with no consumer
- * `node_modules`. Mapped from the ids `@savvy-web/changelog`,
- * `@savvy-web/silk/changesets/changelog`, and
+ * `node_modules`. Mapped from the ids `@savvy-web/silk/changelog`,
+ * `@savvy-web/changelog`, `@savvy-web/silk/changesets/changelog`, and
  * `@savvy-web/changesets/changelog` (see `src/utils/native-version.ts`).
  *
  * @remarks
@@ -11,7 +11,7 @@
  * source, or every line renders without its pull request link and author
  * credit. 5.12.0 through 5.12.8 shipped exactly that, by re-exporting the
  * zero-config build silk-effects 15 has since removed (savvy-web/systems#947).
- * The client comes from silk-engine' `Changesets.changelogInfoFromEnv`.
+ * The client comes from silk-engine's `Changesets.changelogInfoFromEnv`.
  *
  * The token is the App installation token `runNativeVersion` sets as
  * `GITHUB_TOKEN` around `ReleasePlanner.apply`. It is read when the engine

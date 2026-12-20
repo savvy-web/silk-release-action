@@ -83,13 +83,14 @@ export interface PublishInputArgs {
  * built-version check, and attestations as before. Present, it adds exactly
  * five things:
  *
- * 1. `tag` on every `publishTarball` call, including the token-auth retry.
+ * 1. `tag` on every upload, including the token-auth retry.
  * 2. A never-published probe per target, using that target's credential.
  *    `[]` skips (`never-published`), because a first publish under a
  *    non-latest tag would also claim `latest`. A read error fails the target.
  * 3. A built-version check: the packed `version` must equal the applied
  *    snapshot version.
- * 4. No GitHub attestation. npm's own `--provenance` is the only one.
+ * 4. No GitHub attestation. The provenance the publish itself signs (npm's, or
+ *    pnpm's for a workload registry) is the only one.
  * 5. `dryRun`: pack and probe, then record `skipped`/`dry-run` instead of
  *    uploading.
  *
@@ -1112,7 +1113,7 @@ const publishDirectoryGroup = (
 				// failure surfaces, which reads as a hung run. A workload credential
 				// is minted fresh and pnpr's 5xx on it (e.g. "OIDC provider
 				// unavailable") does not clear within a run, so the workload publish
-				// fails fast. Other registries keep npm's retries. `withExtraArgs`
+				// fails fast (a signed one runs through pnpm, which does not retry). Other registries keep npm's retries. `withExtraArgs`
 				// replaces rather than appends, so the run-wide flags are carried.
 				const executor =
 					workload !== null
@@ -1180,8 +1181,9 @@ const publishDirectoryGroup = (
 				}
 
 				if (!publishOutcome.ok) {
+					const attempt = signingCredential !== null ? "signed publish through pnpm" : "publishTarball";
 					yield* Effect.logError(
-						`[publish] ${t.registry}: publishTarball failed for ${packResult.name}@${packResult.version} — ${publishOutcome.error}`,
+						`[publish] ${t.registry}: ${attempt} failed for ${packResult.name}@${packResult.version} — ${publishOutcome.error}`,
 					);
 					yield* Effect.logWarning(line("publish-failed", { tag: tagFor(t), auth }));
 					results.push({

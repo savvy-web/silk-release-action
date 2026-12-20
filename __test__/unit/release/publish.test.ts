@@ -3257,7 +3257,9 @@ describe("runPublishTargets — pnpr workload credential (OPS-143)", () => {
 			expect(savvy?.status).toBe("failed");
 			expect(savvy?.error).toBe(signedError.message);
 			expect(savvy?.error).toContain("publishConfig.registry");
-			expect(lines.some((l) => l.includes(signedError.message))).toBe(true);
+			const reported = lines.find((l) => l.includes(signedError.message));
+			expect(reported).toContain("signed publish through pnpm failed");
+			expect(reported).not.toContain("publishTarball");
 			expect(h.pub.signedCalls).toHaveLength(1);
 			expect(h.pub.publishTarballCalls.map((c) => c.options.registry)).toEqual([NPM]);
 			expect(results.find((x) => x.target.registry === NPM)?.status).toBe("published");
