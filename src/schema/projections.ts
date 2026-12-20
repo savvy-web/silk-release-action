@@ -13,7 +13,7 @@
 import { relative } from "node:path";
 import { classifyRegistry, registryDisplayName } from "@effected/npm";
 import { SemVer } from "@effected/semver";
-import { SilkPublishability } from "@savvy-web/silk-effects";
+import { SilkPublishability } from "@savvy-web/silk-engine";
 import { Option, Schema } from "effect";
 import type {
 	PackagePublishResult,

@@ -15,11 +15,11 @@ sources:
     resource: "https://github.com/savvy-web/silk-release-action/issues/209"
 generated:
   by: okfit/claude-code
-  at: 2026-09-13T19:54:03Z
+  at: 2026-12-20T04:27:27Z
 status: draft
 x-okfit-integrity:
   generated:
-    body: 7e30ba2e504d531f
+    body: f5ac333d6ebd794b
 ---
 
 # Test an upstreamed implementation with a contract smoke test
@@ -34,7 +34,7 @@ repo's call sites.
 
 `__test__/pr-body.test.ts` is the worked example: 8 cases asserting
 through `PrBody.ManagedPrBody` / `PrBody.Markers` after `PrBody` moved
-into `@savvy-web/silk-effects`.[^pr-body-test][^pr-body-209] It keeps only
+into `@savvy-web/silk-effects` (now `@savvy-web/silk-engine`).[^pr-body-test][^pr-body-209] It keeps only
 the narrow, easy-to-lose behaviour — a bare `Closes #N` line outside every
 fenced block (the only spelling GitHub's linker counts), the two
 non-interchangeable reference spellings, closed issues being dropped, the

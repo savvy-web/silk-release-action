@@ -48,7 +48,7 @@ import {
 import { ActionEnvironment, ActionOutputs, DryRun } from "@effected/github-actions";
 import { MemoryFileSystem } from "@effected/memfs";
 import { PublishabilityDetector, WorkspaceDiscovery } from "@effected/workspaces";
-import { Changesets } from "@savvy-web/silk-effects";
+import { Changesets } from "@savvy-web/silk-engine";
 import { Effect, Layer, Logger, Option, Path } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ChangesetConfig } from "../src/release/changeset-config.js";

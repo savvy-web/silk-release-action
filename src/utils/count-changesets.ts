@@ -11,7 +11,8 @@
 // returned effect never fails — callers treat a missing package entry as "—".
 
 import { Git } from "@effected/git";
-import { MarkdownDocument, YamlFrontmatter } from "@effected/markdown";
+import { MarkdownDocument } from "@effected/markdown";
+import { YamlFrontmatter } from "@effected/markdown/yaml";
 import { Effect, Option, Result } from "effect";
 
 /** The bump levels a changeset entry can name. */

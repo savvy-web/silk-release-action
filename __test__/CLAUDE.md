@@ -89,7 +89,7 @@ members the `@effected/*` kit ships on each service: `ActionEnvironment.layerTes
 effect under test and inspect the recorded state. There is no
 `@savvy-web/github-action-effects/testing` — that package is gone. For Phase-1 native
 versioning use `Changesets.makeReleasePlannerTest` / `makeConfigInspectorTest` from
-`@savvy-web/silk-effects` instead of exec mocks. Note the command-runner nuance: unregistered
+`@savvy-web/silk-engine` instead of exec mocks. Note the command-runner nuance: unregistered
 commands default to success (exit 0); register the exact command string with a non-zero
 `exitCode` to simulate failure.
 

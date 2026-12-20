@@ -11,10 +11,10 @@ sources:
     resource: ../../action.yml
 generated:
   by: okfit/claude-code
-  at: 2026-09-13T19:54:03Z
+  at: 2026-12-20T04:27:27Z
 x-okfit-integrity:
   generated:
-    body: 3b042e80c2055baf
+    body: 132ae03fcd2599ab
 ---
 
 # Remove skip-token-revoke, pr-title-prefix, version-command, and the dead build-command read
@@ -37,9 +37,9 @@ a different reason.
   string from the packages or version it names, so the prefix input had no
   code path left that consumed it.
 - **`version-command`** is gone. Phase 1 versions in-process through the
-  bundled silk-effects `ReleasePlanner` instead of shelling out to a
+  bundled silk-engine `ReleasePlanner` instead of shelling out to a
   consumer-supplied command — see
-  [Version natively via the bundled silk-effects ReleasePlanner](native-versioning.md).
+  [Version natively via the bundled silk-engine ReleasePlanner](native-versioning.md).
   A `version-command` input has nothing left to invoke.
 - **The `build-command` read** is gone along with the input. It was the
   clearest case of the drift that [Manifest sync guards need three

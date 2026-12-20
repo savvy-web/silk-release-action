@@ -10,7 +10,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PackageNotFoundError, WorkspaceDiscovery, WorkspacePackage } from "@effected/workspaces";
-import { Changesets } from "@savvy-web/silk-effects";
+import { Changesets } from "@savvy-web/silk-engine";
 import { Effect, Layer, Logger, Option } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SnapshotError } from "../src/release/errors.js";

@@ -35,7 +35,7 @@
 import type { ActionOutputError, ActionState } from "@effected/github-actions";
 import { ActionEnvironment, ActionLogger, ActionOutputs, DryRun } from "@effected/github-actions";
 import { WorkspaceDiscovery } from "@effected/workspaces";
-import type { Changesets } from "@savvy-web/silk-effects";
+import type { Changesets } from "@savvy-web/silk-engine";
 import { Effect, Option } from "effect";
 import { SnapshotError } from "../release/errors.js";
 import type { DetectedRelease } from "../release/publish.js";
@@ -47,6 +47,7 @@ import type { SnapshotFailureInput, SnapshotRelease } from "../schema/projection
 import { toSnapshotOutput } from "../schema/projections.js";
 import { detectPackageManager } from "../utils/detect-package-manager.js";
 import { ensureFullHistory } from "../utils/ensure-full-history.js";
+import { logGitOutput } from "../utils/log-git-output.js";
 import { runNativeVersion } from "../utils/native-version.js";
 import type { DanglingDependency } from "../utils/snapshot.js";
 import { SNAPSHOT_PRERELEASE_TEMPLATE, checkSnapshotRef, findDanglingDependencies } from "../utils/snapshot.js";
@@ -146,7 +147,7 @@ export const runSnapshot = (inputs: Inputs) =>
 					prereleaseTemplate: SNAPSHOT_PRERELEASE_TEMPLATE,
 				};
 				const versioned = yield* Effect.result(
-					(yield* ActionLogger).step("Version", runNativeVersion(cwd, { snapshot })),
+					(yield* ActionLogger).step("Version", logGitOutput(runNativeVersion(cwd, { snapshot }))),
 				);
 				if (versioned._tag === "Failure") {
 					return yield* finish([], null, { reason: "version", stage: "version", message: versioned.failure.message });

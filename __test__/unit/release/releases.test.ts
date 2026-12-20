@@ -52,23 +52,19 @@ const tarSpawner = ScriptedSpawner.make((command) =>
 // ─── Test helpers ─────────────────────────────────────────────────────────────
 
 /**
- * The throwable octokit raises for a 422, shaped as `@octokit/request-error`
- * does (`status` + `response.data`). The kit reads it structurally, so this is
- * exactly what `GitHubError.fromOctokit` sees on the wire.
+ * GitHub's 422 response, as the kit's transport hands it to
+ * `GitHubError.fromResponse`.
  */
-const octokit422 = (errors: ReadonlyArray<Record<string, string>>): Error =>
-	Object.assign(new Error("Validation Failed"), {
-		status: 422,
-		response: {
-			headers: {},
-			data: {
-				message: "Validation Failed",
-				errors,
-				documentation_url: "https://docs.github.com/rest/releases/releases#create-a-release",
-				status: "422",
-			},
-		},
-	});
+const response422 = (errors: ReadonlyArray<Record<string, string>>) => ({
+	status: 422,
+	headers: {},
+	body: {
+		message: "Validation Failed",
+		errors,
+		documentation_url: "https://docs.github.com/rest/releases/releases#create-a-release",
+		status: "422",
+	},
+});
 
 /**
  * GitHub's real answer to creating a release whose tag already has one — the
@@ -77,9 +73,9 @@ const octokit422 = (errors: ReadonlyArray<Record<string, string>>): Error =>
  * assuming it with a hand-built `GitHubError.alreadyExists`.
  */
 const duplicateReleaseError = (): GitHubError =>
-	GitHubError.fromOctokit(
+	GitHubError.fromResponse(
 		"GitHubRelease.create",
-		octokit422([{ resource: "Release", code: "already_exists", field: "tag_name" }]),
+		response422([{ resource: "Release", code: "already_exists", field: "tag_name" }]),
 		0,
 	);
 
@@ -474,6 +470,47 @@ describe("runReleases", () => {
 		);
 	});
 
+	it.effect("labels a registry's own provenance by who signed it: npm, or the custom registry", () =>
+		Effect.gen(function* () {
+			const pkg = makePublishResult("@test/pkg-prov", "1.0.0");
+			const [npmTarget] = pkg.targets;
+			if (npmTarget === undefined) throw new Error("fixture has no target");
+			const release = makeGitHubReleaseLayer();
+			const publishResult = makePublishPackagesResult([
+				{
+					...pkg,
+					targets: [
+						{ ...npmTarget, npmProvenanceUrl: "https://search.sigstore.dev/?logIndex=1" },
+						{
+							...npmTarget,
+							target: { ...npmTarget.target, registry: "https://registry.savvyweb.systems/npm/~savvy/" },
+							npmProvenanceUrl: "https://search.sigstore.dev/?logIndex=2",
+						},
+					],
+				},
+			]);
+			yield* runReleases({
+				tags: [makeTag("@test/pkg-prov@1.0.0", "@test/pkg-prov", "1.0.0")],
+				publishResult,
+				packageManager: "pnpm",
+				dryRun: false,
+			}).pipe(
+				Effect.provide(
+					Layer.mergeAll(
+						baseLayers(),
+						makeGitTagLayer().layer,
+						release.layer,
+						makeAttestationLayer().layer,
+						makeArtifactMetadataLayer().layer,
+					),
+				),
+			);
+			const body = release.createCalls[0]?.body ?? "";
+			expect(body).toContain("[npm](https://search.sigstore.dev/?logIndex=1)");
+			expect(body).toContain("[Registry](https://search.sigstore.dev/?logIndex=2)");
+		}),
+	);
+
 	describe("attestation", () => {
 		it.effect("signs and uploads a provenance attestation for the tarball, and reports its URL", () =>
 			Effect.gen(function* () {
@@ -677,9 +714,9 @@ describe("runReleases", () => {
 			// answering `alreadyExists` for every 422.
 			expect(duplicateReleaseError().kind).toBe("alreadyExists");
 			expect(
-				GitHubError.fromOctokit(
+				GitHubError.fromResponse(
 					"GitHubRelease.create",
-					octokit422([{ resource: "Release", code: "invalid", field: "tag_name" }]),
+					response422([{ resource: "Release", code: "invalid", field: "tag_name" }]),
 					0,
 				).kind,
 			).toBe("rejected");
@@ -785,9 +822,9 @@ describe("runReleases", () => {
 					GitHubRelease.layerTest({
 						create: () =>
 							Effect.fail(
-								GitHubError.fromOctokit(
+								GitHubError.fromResponse(
 									"GitHubRelease.create",
-									octokit422([{ resource: "Release", code: "invalid", field: "tag_name" }]),
+									response422([{ resource: "Release", code: "invalid", field: "tag_name" }]),
 									0,
 								),
 							),

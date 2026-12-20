@@ -5,7 +5,7 @@ description: A TypeScript GitHub Action implementing a three-phase automated rel
 status: draft
 generated:
   by: okfit/claude-code
-  at: 2026-09-13T19:54:03Z
+  at: 2026-12-20T04:27:27Z
 sources:
   - id: action-yml
     resource: ../action.yml
@@ -18,7 +18,7 @@ tags:
   - release
 x-okfit-integrity:
   generated:
-    body: a3a3a79fbf241ff5
+    body: 22640b1467ab5bad
 ---
 
 # silk-release-action
@@ -44,13 +44,13 @@ Nearly every runtime capability is authored upstream and consumed as a dependenc
 | `@effected/workspaces` | `Workspaces.layerWithGit()`, `WorkspaceDiscovery`, `PublishabilityDetector`, `DependencyGraph`, `PackageManagerDetector` |
 | `@effected/markdown`, `@effected/package-json`, `@effected/jsonc` | Markdown assembly, manifest reads, JSONC parsing |
 
-`@savvy-web/silk-effects`[^package-json] supplies the silk-specific release policy this action does not implement itself: `Changesets.ReleasePlanner` / `ConfigInspector` (native, zero-install versioning), `SilkPublishability` (the silk publishability precedence rules and `PublishTargetBindingError`), and `PrBody` (the managed release-PR description region).
+`@savvy-web/silk-engine`[^package-json] (the successor to the discontinued `@savvy-web/silk-effects`, from the `savvy-web/silk` repository) supplies the silk-specific release policy this action does not implement itself: `Changesets.ReleasePlanner` / `ConfigInspector` (native, zero-install versioning), `SilkPublishability` (the silk publishability precedence rules and `PublishTargetBindingError`), and `PrBody` (the managed release-PR description region).
 
 ## Non-goals
 
 - **No `act`-driven local composite.** The canon's `persistLocal` slot, which would emit a `.github/actions/local` composite for an `act` smoke loop, is deliberately disabled; this repository does not run `act` locally and does not commit a second copy of the bundle to every checkout.
 - **No PAT-based authentication.** Every credential this action provisions or consumes is a GitHub App installation token, the default Actions token, or an OIDC-issued token — never a personal access token.
-- **No consumer `ci:version` script.** Phase 1 versions in-process through the bundled silk-effects `ReleasePlanner` and runs zero-install; a consumer repository's own version-command is never invoked, and the `version-command` input does not exist.
+- **No consumer `ci:version` script.** Phase 1 versions in-process through the bundled silk-engine `ReleasePlanner` and runs zero-install; a consumer repository's own version-command is never invoked, and the `version-command` input does not exist.
 - **No persistent write of `process.env.GITHUB_TOKEN`.** The action never writes the workflow token into the process environment as a standing plaintext bridge; the one scoped exception — setting it around `ReleasePlanner.apply` and restoring the prior value after — is a bounded mutation, not a persistent one.
 
 [^action-yml]: action.yml

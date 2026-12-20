@@ -2,7 +2,7 @@
  * Unit tests for `resolvePublishTargetSpecs` — the per-target release filter.
  *
  * @remarks
- * Runs the REAL silk-effects detector (`SilkPublishability.layer`) over an
+ * Runs the REAL silk-engine detector (`SilkPublishability.layer`) over an
  * in-memory volume seeded with the `package.json` / `dist/prod/targets.json`
  * files the real code reads, so the join from a detected target back to its
  * `publishConfig.targets` declaration is exercised rather than assumed.
@@ -11,7 +11,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { MemoryFileSystem } from "@effected/memfs";
 import { WorkspacePackage } from "@effected/workspaces";
-import { SilkPublishability } from "@savvy-web/silk-effects";
+import { SilkPublishability } from "@savvy-web/silk-engine";
 import { Effect, Layer } from "effect";
 import { resolvePublishTargetSpecs } from "../../../src/release/resolve-targets.js";
 

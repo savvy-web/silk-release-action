@@ -15,10 +15,10 @@ sources:
     resource: ../../src/schema/release-output.ts
 generated:
   by: okfit/claude-code
-  at: 2026-11-01T19:04:19Z
+  at: 2026-12-20T04:27:27Z
 x-okfit-integrity:
   generated:
-    body: 2d87767e7ea8e913
+    body: 03b06ce158ca78cc
 ---
 
 # An explicit-only snapshot phase, never a publish-phase flag
@@ -124,7 +124,7 @@ functions.
 zero-install model every other phase already relies on (Phase 1's native
 versioning needs no consumer `node_modules`), and would require a
 `version-command`-style input this action deliberately removed. The
-snapshot option was added upstream in silk-effects's `ReleasePlanner`
+snapshot option was added upstream in silk-effects's `ReleasePlanner` (now silk-engine's)
 instead, so the same zero-install call this action already makes gained one
 more argument rather than gaining a second code path.
 

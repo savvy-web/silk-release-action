@@ -1047,7 +1047,8 @@ const PublishAuth = Schema.Struct({
 		}),
 	).annotate({
 		title: "Observed auth path",
-		description: "What npm reports it used. Null when no upload landed.",
+		description:
+			"What npm reports it used. Null when no upload landed, and for an upload signed through pnpm, which reports no path.",
 	}),
 }).annotate({
 	identifier: "PublishAuth",
@@ -1177,7 +1178,7 @@ const PublishedPackage = Schema.Struct({
 		npmProvenanceUrl: Schema.NullOr(Schema.String).annotate({
 			title: "npm provenance URL",
 			description:
-				"npm's own provenance for this upload — the Sigstore transparency-log entry npm emits when it publishes to the public npm registry with provenance. Null for every other registry, for a provenance-off publish (including the token fallback, which disables it), and when nothing was uploaded.",
+				"The provenance signed by the publish itself: the Sigstore transparency-log entry npm prints for the public npm registry, or pnpm for a pnpr workload registry. Null for every other registry, for a provenance-off publish (including the token fallback, which disables it), when nothing was uploaded, and when the client printed no URL, which does not mean the upload is unsigned.",
 		}),
 		sbomUrl: Schema.NullOr(Schema.String).annotate({
 			title: "SBOM attestation URL",
