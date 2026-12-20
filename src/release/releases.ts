@@ -271,10 +271,13 @@ const buildReleaseNotes = (
 			const apiDocExists = findApiDocFile(target.target.directory, pkg.name) !== undefined;
 			const apiCell = apiDocExists ? "📄" : "—";
 			const provenanceParts: string[] = [];
-			// npm's own trusted-publishing provenance (npm-registry targets only),
+			// The provenance the publish itself signed (npm, or a pnpr workload registry),
 			// then the action's own SLSA provenance + GitHub attestation + SBOM. A
 			// given target may carry several distinct anchors over the same artifact.
-			if (target.npmProvenanceUrl) provenanceParts.push(`[npm](${target.npmProvenanceUrl})`);
+			if (target.npmProvenanceUrl) {
+				const signer = classifyRegistry(target.target.registry ?? "") === "custom" ? "Registry" : "npm";
+				provenanceParts.push(`[${signer}](${target.npmProvenanceUrl})`);
+			}
 			if (target.attestationUrl) provenanceParts.push(`[Sigstore](${target.attestationUrl})`);
 			if (pkg.githubAttestationUrl) provenanceParts.push(`[GitHub](${pkg.githubAttestationUrl})`);
 			if (target.sbomAttestationUrl) provenanceParts.push(`[SBOM](${target.sbomAttestationUrl})`);

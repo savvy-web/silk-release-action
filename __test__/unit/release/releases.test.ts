@@ -470,6 +470,47 @@ describe("runReleases", () => {
 		);
 	});
 
+	it.effect("labels a registry's own provenance by who signed it: npm, or the custom registry", () =>
+		Effect.gen(function* () {
+			const pkg = makePublishResult("@test/pkg-prov", "1.0.0");
+			const [npmTarget] = pkg.targets;
+			if (npmTarget === undefined) throw new Error("fixture has no target");
+			const release = makeGitHubReleaseLayer();
+			const publishResult = makePublishPackagesResult([
+				{
+					...pkg,
+					targets: [
+						{ ...npmTarget, npmProvenanceUrl: "https://search.sigstore.dev/?logIndex=1" },
+						{
+							...npmTarget,
+							target: { ...npmTarget.target, registry: "https://registry.savvyweb.systems/npm/~savvy/" },
+							npmProvenanceUrl: "https://search.sigstore.dev/?logIndex=2",
+						},
+					],
+				},
+			]);
+			yield* runReleases({
+				tags: [makeTag("@test/pkg-prov@1.0.0", "@test/pkg-prov", "1.0.0")],
+				publishResult,
+				packageManager: "pnpm",
+				dryRun: false,
+			}).pipe(
+				Effect.provide(
+					Layer.mergeAll(
+						baseLayers(),
+						makeGitTagLayer().layer,
+						release.layer,
+						makeAttestationLayer().layer,
+						makeArtifactMetadataLayer().layer,
+					),
+				),
+			);
+			const body = release.createCalls[0]?.body ?? "";
+			expect(body).toContain("[npm](https://search.sigstore.dev/?logIndex=1)");
+			expect(body).toContain("[Registry](https://search.sigstore.dev/?logIndex=2)");
+		}),
+	);
+
 	describe("attestation", () => {
 		it.effect("signs and uploads a provenance attestation for the tarball, and reports its URL", () =>
 			Effect.gen(function* () {

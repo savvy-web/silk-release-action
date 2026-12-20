@@ -152,6 +152,8 @@ inputs:
       confirmation). Requires `permissions: id-token: write` on the job. A
       `_pnprWorkload` line with no `_authToken` fails that target with
       `no-read-credential` before any read or upload, and Phase 2 reports it.
+      A target with `provenance: true` is signed and published through pnpm,
+      which keeps the credential in a private npmrc of its own.
 
       Not accepted (each fails the run with a message naming the line):
         - `_auth=<base64-credentials>` -- basic auth is no longer supported;

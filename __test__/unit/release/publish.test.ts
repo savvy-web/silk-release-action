@@ -43,7 +43,13 @@ import {
 	OidcTokenIssuer,
 } from "@effected/github-actions";
 import { MemoryFileSystem } from "@effected/memfs";
-import type { PackagePublishShape, PublishAuthPath, PublishOptions, RegistryTarget } from "@effected/npm";
+import type {
+	PackagePublishShape,
+	ProvenancePublishOptions,
+	PublishAuthPath,
+	PublishOptions,
+	RegistryTarget,
+} from "@effected/npm";
 import { NpmRegistry, PackagePublish, PackedTarball, PublishError, RegistryReadError } from "@effected/npm";
 import { SIGSTORE_BUNDLE_V0_3_MEDIA_TYPE, SigstoreBundle, SigstoreSigner } from "@effected/sbom";
 import { PublishTarget, PublishabilityDetector, WorkspaceDiscovery, WorkspacePackage } from "@effected/workspaces";
@@ -52,6 +58,7 @@ import { ConfigProvider, Effect, Layer, Logger, Option, Redacted } from "effect"
 import { ChangesetConfig } from "../../../src/release/changeset-config.js";
 import type { BuildSbomResult, DetectedRelease, PublishInputArgs } from "../../../src/release/publish.js";
 import {
+	PNPM_PUBLISH_SPEC,
 	detectReleases,
 	planWorkspaces,
 	runBuildAndSbom,
@@ -390,12 +397,17 @@ const makePackagePublishLayer = (
 		readonly provenanceUrl?: string;
 		/** The auth path npm reports for an upload. Defaults to `unknown`. */
 		readonly authPath?: PublishAuthPath;
+		/** The Sigstore log URL a signed pnpm publish reports. */
+		readonly signedUrl?: string;
+		/** Makes every signed publish fail with this `PublishError`. */
+		readonly signedError?: PublishError;
 		/** A shared ordered log; `setupAuth:<registry>` and `publish:<registry>` are appended. */
 		readonly events?: string[];
 	} = {},
 ) => {
 	const packCalls: string[] = [];
 	const publishTarballCalls: Array<{ tarballPath: string; options: PublishOptions }> = [];
+	const signedCalls: Array<{ tarballPath: string; options: ProvenancePublishOptions }> = [];
 	// `kind` is recorded alongside the value: the credential's arm picks BOTH the
 	// npmrc key and the probe's HTTP scheme, so a publish that wrote the right
 	// secret under the wrong spelling would authenticate as nobody. This action
@@ -429,10 +441,19 @@ const makePackagePublishLayer = (
 				options.provenanceUrl === undefined ? { auth } : { auth, provenanceUrl: options.provenanceUrl },
 			);
 		},
+		publishWithProvenance: (tarballPath, publishOptions) => {
+			options.events?.push(`sign:${publishOptions.registry}`);
+			signedCalls.push({ tarballPath, options: publishOptions });
+			if (options.signedError !== undefined) return Effect.fail(options.signedError);
+			return Effect.succeed({
+				pnpmVersion: PackagePublish.provenancePnpmFloor,
+				...(options.signedUrl !== undefined ? { provenanceUrl: options.signedUrl } : {}),
+			});
+		},
 		dryRun: () => Effect.die(new Error("dryRun is not part of the Phase-3 flow")),
 	};
 
-	return { packCalls, publishTarballCalls, setupAuthCalls, layer: PackagePublish.layerTest(shape) };
+	return { packCalls, publishTarballCalls, setupAuthCalls, signedCalls, layer: PackagePublish.layerTest(shape) };
 };
 
 /** A registry seeded with a published version, or empty. */
@@ -2387,7 +2408,7 @@ describe("runPublishTargets — per-target release filter", () => {
 
 			// Other warnings mention provenance (the best-effort attestation has no
 			// OIDC here), so select the one this behaviour owns by its wording.
-			const provenanceWarnings = warnings.filter((w) => /only produces provenance/i.test(w));
+			const provenanceWarnings = warnings.filter((w) => /publishes without it/.test(w));
 			// Each warning names its target host first (`[publish] <host>: …`).
 			// Comparing that host exactly, rather than searching the line for a
 			// hostname, also proves GitHub Packages produced no warning.
@@ -2875,7 +2896,9 @@ describe("runPublishTargets — pnpr workload credential (OPS-143)", () => {
 	const SHARED_DIR = `/tmp/test/${PACK_NAME}`;
 
 	/** One ordered log shared by every double, so the sequence is assertable. */
-	const harness = (options: { readonly mintFails?: boolean } = {}) => {
+	const harness = (
+		options: { readonly mintFails?: boolean; readonly signedUrl?: string; readonly signedError?: PublishError } = {},
+	) => {
 		const events: string[] = [];
 		const audiences: string[] = [];
 		const masked: string[] = [];
@@ -2932,7 +2955,11 @@ describe("runPublishTargets — pnpr workload credential (OPS-143)", () => {
 				}),
 		});
 
-		const pub = makePackagePublishLayer({ events });
+		const pub = makePackagePublishLayer({
+			events,
+			...(options.signedUrl !== undefined ? { signedUrl: options.signedUrl } : {}),
+			...(options.signedError !== undefined ? { signedError: options.signedError } : {}),
+		});
 
 		return { events, audiences, masked, reads, pub, oidc, outputs, registry };
 	};
@@ -3132,6 +3159,151 @@ describe("runPublishTargets — pnpr workload credential (OPS-143)", () => {
 			expect(h.audiences).toEqual([AUDIENCE]);
 			expect(h.pub.publishTarballCalls[0]?.options.tag).toBe("dev");
 			expect(results[0]?.status).toBe("published");
+		}),
+	);
+
+	// ── Signed publishing: a workload target that declares provenance ──────────
+	// npm cannot sign for pnpr (pnpm/pnpm#19273), so the kit's signed pnpm
+	// publish carries these, and nothing ever retries one unsigned.
+
+	const signedTarget = () =>
+		new PublishTarget({
+			name: PACK_NAME,
+			registry: SAVVY,
+			directory: SHARED_DIR,
+			access: "public",
+			provenance: true,
+		});
+	const NPM = "https://registry.npmjs.org/";
+	const LOG_URL = "https://search.sigstore.dev/?logIndex=42";
+
+	it.effect("signs a workload target that declares provenance, through the pinned pnpm", () =>
+		Effect.gen(function* () {
+			const h = harness({ signedUrl: LOG_URL });
+			const { results } = yield* runWith(h, [signedTarget()], paired);
+
+			expect(h.pub.signedCalls).toHaveLength(1);
+			const call = h.pub.signedCalls[0];
+			expect(call?.tarballPath).toBe("/tmp/test/pkg-1.0.0.tgz");
+			const { credential, ...options } = call?.options ?? {};
+			expect(options).toEqual({ registry: SAVVY, tag: "latest", access: "public", pnpmSpec: "pnpm@12.30.1" });
+			expect(credential?.kind).toBe("workload");
+			expect(credential?.kind === "workload" ? Redacted.value(credential.token) : null).toBe(WORKLOAD);
+			// The signed publish writes its own private npmrc, so the job's file
+			// never holds the minted credential.
+			expect(h.pub.setupAuthCalls).toEqual([]);
+			expect(h.pub.publishTarballCalls).toEqual([]);
+			expect(h.events.filter((e) => !e.startsWith("mask:"))).toEqual(["read:version", "mint", `sign:${SAVVY}`]);
+			expect(results[0]?.status).toBe("published");
+			expect(results[0]?.npmProvenanceUrl).toBe(LOG_URL);
+			expect(results[0]?.auth).toEqual({
+				method: "workload-oidc",
+				credential: "custom-registries",
+				fallback: null,
+				observed: null,
+			});
+		}),
+	);
+
+	it.effect("masks both spellings of the minted credential before a signed publish", () =>
+		Effect.gen(function* () {
+			const h = harness();
+			yield* runWith(h, [signedTarget()], paired);
+			const signAt = h.events.indexOf(`sign:${SAVVY}`);
+			for (const secret of [JWT, WORKLOAD]) {
+				const maskAt = h.events.indexOf(`mask:${secret}`);
+				expect(maskAt).toBeGreaterThanOrEqual(0);
+				expect(maskAt).toBeLessThan(signAt);
+			}
+		}),
+	);
+
+	it("pins a pnpm at or above the kit's floor", () => {
+		const [name, version = ""] = PNPM_PUBLISH_SPEC.split("@");
+		expect(name).toBe("pnpm");
+		expect(version.localeCompare(PackagePublish.provenancePnpmFloor, "en", { numeric: true })).toBeGreaterThanOrEqual(
+			0,
+		);
+	});
+
+	it.effect("publishes a workload target without provenance through npm, as before", () =>
+		Effect.gen(function* () {
+			const h = harness();
+			yield* runWith(h, [savvyTarget()], paired);
+			expect(h.pub.signedCalls).toEqual([]);
+			expect(h.pub.publishTarballCalls).toHaveLength(1);
+		}),
+	);
+
+	it.effect("leaves an npm target in the same group on npm", () =>
+		Effect.gen(function* () {
+			const h = harness();
+			yield* runWith(h, [makeNpmTarget(PACK_NAME, SHARED_DIR), signedTarget()], paired);
+			expect(h.pub.signedCalls.map((c) => c.options.registry)).toEqual([SAVVY]);
+			expect(h.pub.publishTarballCalls.map((c) => [c.options.registry, c.options.tokenAuth])).toEqual([[NPM, false]]);
+		}),
+	);
+
+	it.effect("fails only the workload target when signing fails, with no unsigned retry", () =>
+		Effect.gen(function* () {
+			const signedError = new PublishError({
+				kind: "registry-override",
+				subject: "/tmp/test/pkg-1.0.0.tgz",
+				output: "publishConfig.registry",
+			});
+			const h = harness({ signedError });
+			const { results, lines } = yield* runWith(h, [signedTarget(), makeNpmTarget(PACK_NAME, SHARED_DIR)], paired);
+			const savvy = results.find((x) => x.target.registry === SAVVY);
+			expect(savvy?.status).toBe("failed");
+			expect(savvy?.error).toBe(signedError.message);
+			expect(savvy?.error).toContain("publishConfig.registry");
+			expect(lines.some((l) => l.includes(signedError.message))).toBe(true);
+			expect(h.pub.signedCalls).toHaveLength(1);
+			expect(h.pub.publishTarballCalls.map((c) => c.options.registry)).toEqual([NPM]);
+			expect(results.find((x) => x.target.registry === NPM)?.status).toBe("published");
+		}),
+	);
+
+	it.effect("reports a signed publish as published when pnpm prints no log URL", () =>
+		Effect.gen(function* () {
+			const h = harness();
+			const { results } = yield* runWith(h, [signedTarget()], paired);
+			expect(h.pub.signedCalls).toHaveLength(1);
+			expect(results[0]?.status).toBe("published");
+			expect(results[0]).not.toHaveProperty("npmProvenanceUrl");
+		}),
+	);
+
+	it.effect("does not sign on a dry run, and signs a snapshot under its own tag", () =>
+		Effect.gen(function* () {
+			const rehearsal = harness();
+			yield* runWith(rehearsal, [signedTarget()], paired, { tag: "dev", dryRun: true });
+			expect(rehearsal.pub.signedCalls).toEqual([]);
+
+			const snapshot = harness();
+			yield* runWith(snapshot, [signedTarget()], paired, { tag: "dev", dryRun: false });
+			expect(snapshot.pub.signedCalls.map((c) => c.options.tag)).toEqual(["dev"]);
+		}),
+	);
+
+	it.effect("warns that provenance is dropped only for a static-token registry", () =>
+		Effect.gen(function* () {
+			const dropped = (lines: ReadonlyArray<string>) =>
+				lines.filter((l) => l.includes("this target publishes without it"));
+			const signed = yield* runWith(harness(), [signedTarget()], paired);
+			expect(dropped(signed.lines)).toEqual([]);
+
+			const token = yield* runWith(harness(), [signedTarget()], [{ registry: SAVVY, token: Redacted.make(READER) }]);
+			expect(dropped(token.lines)).toHaveLength(1);
+		}),
+	);
+
+	it.effect("names the registry that holds the provenance, not npm", () =>
+		Effect.gen(function* () {
+			const { lines } = yield* runWith(harness({ signedUrl: LOG_URL }), [signedTarget()], paired);
+			const row = lines.find((l) => l.includes(LOG_URL));
+			expect(row).toContain("(registry.savvyweb.systems)");
+			expect(row).not.toContain("npm native");
 		}),
 	);
 

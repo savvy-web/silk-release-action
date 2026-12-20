@@ -21,7 +21,7 @@ import {
 	ActionsRegistryCredential,
 	Secret,
 } from "@effected/github-actions";
-import type { RegistryCredential } from "@effected/npm";
+import type { PublishCredential, RegistryCredential } from "@effected/npm";
 import { NpmExecutor, NpmRegistry, PackagePublish, classifyRegistry, registryHost } from "@effected/npm";
 import type { SigstoreSigner } from "@effected/sbom";
 import { CYCLONEDX_BOM_PREDICATE, Sbom, SbomMetadataSource, SlsaProvenance } from "@effected/sbom";
@@ -156,6 +156,17 @@ export interface DetectedRelease {
  * @internal
  */
 export const NPM_EXECUTOR: NpmExecutor = NpmExecutor.dlx("npm@12");
+
+/**
+ * The pnpm that publishes with provenance to a pnpr workload registry.
+ *
+ * @remarks
+ * Pinned rather than taken from the job: a consumer pins its own pnpm, which
+ * can be older than the kit's `PackagePublish.provenancePnpmFloor`.
+ *
+ * @internal
+ */
+export const PNPM_PUBLISH_SPEC = "pnpm@12.30.1";
 
 /**
  * The executor `npm publish <tarball>` runs through: {@link NPM_EXECUTOR}
@@ -667,7 +678,8 @@ const PNPR_WORKLOAD_PREFIX = "pnpr_workload_";
  * reader, nothing is written to the npmrc before the reads, and the publish
  * credential is minted — `pnpr_workload_<jwt>` from the kit's
  * `ActionsRegistryCredential.workload`, both spellings masked, written by
- * `setupAuth` as the publish-only `workload` arm — only
+ * `setupAuth` as the publish-only `workload` arm (a target that declares
+ * provenance skips the npmrc: `publishWithProvenance` keeps its own) — only
  * after the probe says the version is absent, immediately before the PUT.
  * A workload entry with no reader fails before any read; a mint or npmrc
  * failure fails that target only, with no fallback to the reader token.
@@ -723,16 +735,18 @@ const publishDirectoryGroup = (
 
 		const results: TargetPublishResult[] = [];
 
-		// The kit produces provenance only for registry.npmjs.org. A CUSTOM
-		// registry that declares `provenance: true` therefore publishes without
-		// it, and nothing else says so. GitHub Packages is deliberately silent:
+		// Provenance exists for registry.npmjs.org (npm signs) and for a pnpr
+		// workload registry (pnpm signs). A CUSTOM registry with a static token
+		// that declares `provenance: true` publishes without it, and nothing else
+		// says so. GitHub Packages is deliberately silent:
 		// its provenance defaults to true and has always been ignored, so a
 		// warning there would fire on every run for a declaration nobody made.
 		for (const t of npmTargets) {
-			if (t.provenance && classifyRegistry(t.registry) === "custom") {
+			const keyless = findCustomRegistry(t.registry, customRegistries)?.workload !== undefined;
+			if (t.provenance && classifyRegistry(t.registry) === "custom" && !keyless) {
 				yield* Effect.logWarning(
-					`[publish] ${registryHost(t.registry)}: provenance is declared for ${packageName}, but the kit only produces ` +
-						`provenance for registry.npmjs.org — this target publishes without it`,
+					`[publish] ${registryHost(t.registry)}: provenance is declared for ${packageName}, but only registry.npmjs.org and ` +
+						`a pnpr workload registry support it — this target publishes without it`,
 				);
 			}
 		}
@@ -1038,6 +1052,7 @@ const publishDirectoryGroup = (
 				// for exactly the one request pnpr accepts it for. No fallback: pnpr
 				// answers the reader token's PUT with 403, so substituting it would
 				// only trade a clear failure for an opaque one.
+				let signingCredential: PublishCredential | null = null;
 				if (workload !== null) {
 					// The kit mints the job's OIDC token for the audience, masks it,
 					// prefixes it inside `@effected/npm` (the JWT is never declassified
@@ -1057,20 +1072,26 @@ const publishDirectoryGroup = (
 						failedCount += 1;
 						continue;
 					}
-					const written = yield* Effect.result(
-						publishSvc.setupAuth({
-							registry: t.registry,
-							credential: minted.success,
-							npmrcPath,
-						}),
-					);
-					if (written._tag === "Failure") {
-						const reason = `could not write the pnpr workload credential to the npmrc — ${written.failure.message}`;
-						yield* Effect.logError(`[publish] ${t.registry}: cannot publish ${packResult.name} — ${reason}`);
-						yield* Effect.logWarning(line("publish-failed", { tag: tagFor(t) }));
-						results.push({ ...base(t), success: false, status: "failed", error: reason, ...digestFields });
-						failedCount += 1;
-						continue;
+					if (t.provenance) {
+						// The signed publish writes the credential to a private npmrc of
+						// its own, so the job's file never holds it.
+						signingCredential = minted.success;
+					} else {
+						const written = yield* Effect.result(
+							publishSvc.setupAuth({
+								registry: t.registry,
+								credential: minted.success,
+								npmrcPath,
+							}),
+						);
+						if (written._tag === "Failure") {
+							const reason = `could not write the pnpr workload credential to the npmrc — ${written.failure.message}`;
+							yield* Effect.logError(`[publish] ${t.registry}: cannot publish ${packResult.name} — ${reason}`);
+							yield* Effect.logWarning(line("publish-failed", { tag: tagFor(t) }));
+							results.push({ ...base(t), success: false, status: "failed", error: reason, ...digestFields });
+							failedCount += 1;
+							continue;
+						}
 					}
 				}
 
@@ -1097,19 +1118,38 @@ const publishDirectoryGroup = (
 					workload !== null
 						? publishExecutor.withExtraArgs([...(publishExecutor.extraArgs ?? []), "--fetch-retries=0"])
 						: publishExecutor;
-				let publishOutcome = yield* publishSvc
-					.publishTarball(packResult.tarballPath, {
-						registry: t.registry,
-						access: t.access,
-						provenance: t.provenance,
-						tokenAuth: tokenOnly,
-						executor,
-						tag: tagFor(t),
-					})
-					.pipe(
-						Effect.map((r) => ({ ok: true as const, provenanceUrl: r.provenanceUrl, observed: r.auth })),
-						Effect.catch((e) => Effect.succeed({ ok: false as const, error: e.message })),
-					);
+				// npm cannot sign for pnpr: it declares the bundle's length in
+				// characters and pnpr counts bytes (pnpm/pnpm#19273), so a workload
+				// target that declares provenance goes through pnpm. Provenance cannot
+				// be added to a version later, so a failure here fails the target and
+				// is never retried unsigned.
+				let publishOutcome = yield* signingCredential !== null
+					? publishSvc
+							.publishWithProvenance(packResult.tarballPath, {
+								registry: t.registry,
+								credential: signingCredential,
+								tag: tagFor(t),
+								access: t.access,
+								pnpmSpec: PNPM_PUBLISH_SPEC,
+							})
+							.pipe(
+								// `observed` is npm's report of how it authenticated; pnpm makes none.
+								Effect.map((r) => ({ ok: true as const, provenanceUrl: r.provenanceUrl, observed: null })),
+								Effect.catch((e) => Effect.succeed({ ok: false as const, error: e.message })),
+							)
+					: publishSvc
+							.publishTarball(packResult.tarballPath, {
+								registry: t.registry,
+								access: t.access,
+								provenance: t.provenance,
+								tokenAuth: tokenOnly,
+								executor,
+								tag: tagFor(t),
+							})
+							.pipe(
+								Effect.map((r) => ({ ok: true as const, provenanceUrl: r.provenanceUrl, observed: r.auth })),
+								Effect.catch((e) => Effect.succeed({ ok: false as const, error: e.message })),
+							);
 
 				// Token-auth fallback for the npm registry. Trusted publishing (the OIDC
 				// path npm auto-takes) cannot bootstrap a package that has no trusted
@@ -1252,14 +1292,20 @@ const publishDirectoryGroup = (
 		}
 
 		// Emit the attestation rows beneath the publish targets — one per real URL,
-		// never an empty row. npm's native trusted-publishing provenance (captured per
-		// npm target during publish) and the action's own attestation are distinct
+		// never an empty row. The provenance the publish itself signed (npm's, or pnpm's
+		// for a workload registry, captured per target) and the action's own attestation are distinct
 		// anchors over the same artifact, so both render when present.
-		const npmProvenanceUrls = [
-			...new Set(results.map((r) => r.npmProvenanceUrl).filter((u): u is string => u !== undefined)),
-		];
-		for (const url of npmProvenanceUrls) {
-			yield* Effect.logInfo(`  🔏 provenance: ${url} (npm native)`);
+		const nativeProvenance = new Map<string, string>();
+		for (const { npmProvenanceUrl, target } of results) {
+			if (npmProvenanceUrl === undefined) continue;
+			const registry = target.registry ?? "";
+			nativeProvenance.set(
+				npmProvenanceUrl,
+				classifyRegistry(registry) === "custom" ? registryHost(registry) : "npm native",
+			);
+		}
+		for (const [url, label] of nativeProvenance) {
+			yield* Effect.logInfo(`  🔏 provenance: ${url} (${label})`);
 		}
 		if (attestations.attestationUrl !== undefined) {
 			const reused = attestations.provenanceRecovered ? " — reused" : "";
@@ -1305,7 +1351,7 @@ const publishDirectoryGroup = (
 		if (neverPublishedCount > 0) counts.push(`${neverPublishedCount} never-published`);
 		if (dryRunCount > 0) counts.push(`${dryRunCount} dry-run`);
 		const attestNote: string[] = [];
-		if (npmProvenanceUrls.length > 0 || attestations.attestationUrl !== undefined) attestNote.push("provenance");
+		if (nativeProvenance.size > 0 || attestations.attestationUrl !== undefined) attestNote.push("provenance");
 		if (attestations.sbomAttestationUrl !== undefined) attestNote.push("SBOM");
 		const summaryParts = [counts.length > 0 ? counts.join(", ") : "no targets"];
 		if (attestNote.length > 0) summaryParts.push(attestNote.join(" + "));
