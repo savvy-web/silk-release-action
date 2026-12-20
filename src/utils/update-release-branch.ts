@@ -31,8 +31,8 @@ import type {
 import { ActionEnvironment, ActionOutputs, DryRun } from "@effected/github-actions";
 import type { PublishabilityDetector } from "@effected/workspaces";
 import { WorkspaceDiscovery } from "@effected/workspaces";
-import type { Changesets } from "@savvy-web/silk-effects";
-import { PrBody } from "@savvy-web/silk-effects";
+import type { Changesets } from "@savvy-web/silk-engine";
+import { PrBody } from "@savvy-web/silk-engine";
 import type { Config, Path } from "effect";
 import { Effect, FileSystem, Option, String as Str } from "effect";
 import type { ChildProcessSpawner } from "effect/process";

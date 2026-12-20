@@ -11,7 +11,7 @@
  */
 
 import type { PublishAuthPath } from "@effected/npm";
-import type { ReleaseChannel } from "@savvy-web/silk-effects";
+import type { ReleaseChannel } from "@savvy-web/silk-engine";
 import type { AlreadyPublishedReason, ResolvedTarget } from "../types/publish-config.js";
 import type { ReleaseKind } from "../utils/release-kind.js";
 

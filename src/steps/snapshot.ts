@@ -35,7 +35,7 @@
 import type { ActionOutputError, ActionState } from "@effected/github-actions";
 import { ActionEnvironment, ActionLogger, ActionOutputs, DryRun } from "@effected/github-actions";
 import { WorkspaceDiscovery } from "@effected/workspaces";
-import type { Changesets } from "@savvy-web/silk-effects";
+import type { Changesets } from "@savvy-web/silk-engine";
 import { Effect, Option } from "effect";
 import { SnapshotError } from "../release/errors.js";
 import type { DetectedRelease } from "../release/publish.js";

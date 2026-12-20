@@ -2,7 +2,7 @@ import { ScriptedSpawner } from "@effected/commands";
 import { Git } from "@effected/git";
 import { ActionOutputs, ActionState, ActionStateError } from "@effected/github-actions";
 import { MemoryFileSystem } from "@effected/memfs";
-import { Changesets } from "@savvy-web/silk-effects";
+import { Changesets } from "@savvy-web/silk-engine";
 import type { FileSystem } from "effect";
 import { Effect, Exit, Layer, Logger, Path } from "effect";
 import type { ChildProcessSpawner } from "effect/process";

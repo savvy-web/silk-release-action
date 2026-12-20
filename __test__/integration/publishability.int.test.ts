@@ -30,7 +30,7 @@ import { fileURLToPath } from "node:url";
 import { NodeServices } from "@effect/platform-node";
 import { describe, expect, it } from "@effect/vitest";
 import { WorkspacePackage } from "@effected/workspaces";
-import { SilkPublishability } from "@savvy-web/silk-effects";
+import { SilkPublishability } from "@savvy-web/silk-engine";
 import { Effect, Layer } from "effect";
 import { ChangesetConfig, ChangesetConfigLive } from "../../src/release/changeset-config.js";
 import { resolvePublishableTargets } from "../../src/release/resolve-targets.js";

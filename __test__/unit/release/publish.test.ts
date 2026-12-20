@@ -47,7 +47,7 @@ import type { PackagePublishShape, PublishAuthPath, PublishOptions, RegistryTarg
 import { NpmRegistry, PackagePublish, PackedTarball, PublishError, RegistryReadError } from "@effected/npm";
 import { SIGSTORE_BUNDLE_V0_3_MEDIA_TYPE, SigstoreBundle, SigstoreSigner } from "@effected/sbom";
 import { PublishTarget, PublishabilityDetector, WorkspaceDiscovery, WorkspacePackage } from "@effected/workspaces";
-import { SilkPublishability } from "@savvy-web/silk-effects";
+import { SilkPublishability } from "@savvy-web/silk-engine";
 import { ConfigProvider, Effect, Layer, Logger, Option, Redacted } from "effect";
 import { ChangesetConfig } from "../../../src/release/changeset-config.js";
 import type { BuildSbomResult, DetectedRelease, PublishInputArgs } from "../../../src/release/publish.js";
@@ -2154,7 +2154,7 @@ describe("runPublishTargets — dist-tag and snapshot mode", () => {
 // ─── Per-target release filter ────────────────────────────────────────────────
 
 /**
- * The real silk-effects detector over an in-memory volume, so the join from a
+ * The real silk-engine detector over an in-memory volume, so the join from a
  * detected target to its `publishConfig.targets` declaration is exercised.
  *
  * @remarks

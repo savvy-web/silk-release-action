@@ -1,8 +1,8 @@
 import { relative, sep } from "node:path";
 import type { PublishabilityDetector } from "@effected/workspaces";
 import { WorkspaceDiscovery } from "@effected/workspaces";
-import type { PublishablePackage } from "@savvy-web/silk-effects";
-import { SilkPublishability } from "@savvy-web/silk-effects";
+import type { PublishablePackage } from "@savvy-web/silk-engine";
+import { SilkPublishability } from "@savvy-web/silk-engine";
 import { Effect } from "effect";
 
 export type { PublishablePackage };
@@ -10,7 +10,7 @@ export type { PublishablePackage };
 /**
  * The publishable, non-ignored packages, resolved through the single
  * `PublishabilityDetector` (which already honors changeset ignore). Delegates to
- * the shared `@savvy-web/silk-effects` implementation.
+ * the shared `@savvy-web/silk-engine` implementation.
  */
 export const listPublishablePackages = (
 	workspaceRoot: string,

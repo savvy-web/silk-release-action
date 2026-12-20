@@ -1,6 +1,6 @@
 /**
  * Phase 1 native versioning: validate the changeset config, then drive the
- * bundled silk-effects `ReleasePlanner.apply` — the same engine `savvy
+ * bundled silk-engine `ReleasePlanner.apply` — the same engine `savvy
  * changeset version` runs — with the configured changelog id mapped onto an
  * action-shipped module so no consumer `node_modules` is required.
  *
@@ -22,7 +22,7 @@ import type { GitCommandError, NotARepositoryError, UnknownRefError } from "@eff
 import { Git } from "@effected/git";
 import type { ActionOutputs, ActionState, ActionStateError, GitHubTokenError } from "@effected/github-actions";
 import { GitHubToken, Secret } from "@effected/github-actions";
-import { Changesets } from "@savvy-web/silk-effects";
+import { Changesets } from "@savvy-web/silk-engine";
 import { Duration, Effect, FileSystem } from "effect";
 
 /** At runtime `import.meta.url` is `dist/main.js`, so this resolves into `dist/`. */
@@ -50,7 +50,7 @@ export const CHANGELOG_MODULES: Readonly<Record<string, string>> = {
  *
  * The kit's `Retry.isTransient` **classifier** cannot be used: it takes a
  * `CommandFailedError` and reads `kind`/`stderr`/`stdout`/`cause`, none of
- * which a silk-effects `ReleasePlanError` has. Only the pattern list transfers.
+ * which a silk-engine `ReleasePlanError` has. Only the pattern list transfers.
  *
  * Comparison is case-insensitive to match the kit's own `matches`, which
  * lowercases both sides. The list this replaces compared case-sensitively.

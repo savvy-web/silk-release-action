@@ -27,7 +27,7 @@ import type { SigstoreSigner } from "@effected/sbom";
 import { CYCLONEDX_BOM_PREDICATE, Sbom, SbomMetadataSource, SlsaProvenance } from "@effected/sbom";
 import type { PublishabilityDetector } from "@effected/workspaces";
 import { WorkspaceDiscovery, WorkspacePackage } from "@effected/workspaces";
-import type { PublishTargetBindingError, ReleaseChannelError } from "@savvy-web/silk-effects";
+import type { PublishTargetBindingError, ReleaseChannelError } from "@savvy-web/silk-engine";
 import type { FileSystem } from "effect";
 import { Config, Effect, Option, Redacted, String as Str } from "effect";
 import type { ChildProcessSpawner } from "effect/process";

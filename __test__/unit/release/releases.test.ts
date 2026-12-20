@@ -52,23 +52,19 @@ const tarSpawner = ScriptedSpawner.make((command) =>
 // ─── Test helpers ─────────────────────────────────────────────────────────────
 
 /**
- * The throwable octokit raises for a 422, shaped as `@octokit/request-error`
- * does (`status` + `response.data`). The kit reads it structurally, so this is
- * exactly what `GitHubError.fromOctokit` sees on the wire.
+ * GitHub's 422 response, as the kit's transport hands it to
+ * `GitHubError.fromResponse`.
  */
-const octokit422 = (errors: ReadonlyArray<Record<string, string>>): Error =>
-	Object.assign(new Error("Validation Failed"), {
-		status: 422,
-		response: {
-			headers: {},
-			data: {
-				message: "Validation Failed",
-				errors,
-				documentation_url: "https://docs.github.com/rest/releases/releases#create-a-release",
-				status: "422",
-			},
-		},
-	});
+const response422 = (errors: ReadonlyArray<Record<string, string>>) => ({
+	status: 422,
+	headers: {},
+	body: {
+		message: "Validation Failed",
+		errors,
+		documentation_url: "https://docs.github.com/rest/releases/releases#create-a-release",
+		status: "422",
+	},
+});
 
 /**
  * GitHub's real answer to creating a release whose tag already has one — the
@@ -77,9 +73,9 @@ const octokit422 = (errors: ReadonlyArray<Record<string, string>>): Error =>
  * assuming it with a hand-built `GitHubError.alreadyExists`.
  */
 const duplicateReleaseError = (): GitHubError =>
-	GitHubError.fromOctokit(
+	GitHubError.fromResponse(
 		"GitHubRelease.create",
-		octokit422([{ resource: "Release", code: "already_exists", field: "tag_name" }]),
+		response422([{ resource: "Release", code: "already_exists", field: "tag_name" }]),
 		0,
 	);
 
@@ -677,9 +673,9 @@ describe("runReleases", () => {
 			// answering `alreadyExists` for every 422.
 			expect(duplicateReleaseError().kind).toBe("alreadyExists");
 			expect(
-				GitHubError.fromOctokit(
+				GitHubError.fromResponse(
 					"GitHubRelease.create",
-					octokit422([{ resource: "Release", code: "invalid", field: "tag_name" }]),
+					response422([{ resource: "Release", code: "invalid", field: "tag_name" }]),
 					0,
 				).kind,
 			).toBe("rejected");
@@ -785,9 +781,9 @@ describe("runReleases", () => {
 					GitHubRelease.layerTest({
 						create: () =>
 							Effect.fail(
-								GitHubError.fromOctokit(
+								GitHubError.fromResponse(
 									"GitHubRelease.create",
-									octokit422([{ resource: "Release", code: "invalid", field: "tag_name" }]),
+									response422([{ resource: "Release", code: "invalid", field: "tag_name" }]),
 									0,
 								),
 							),
